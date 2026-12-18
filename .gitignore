@@ -4,6 +4,28 @@ __pycache__/
 .ipynb_checkpoints/
 logs/
 
+# Thesis sources live outside this repository -- this repo is the pipeline only.
+thesis/
+thesis*.zip
+
+# LaTeX build products, in case anything is compiled elsewhere in the tree.
+# NB: no bare *.log rule -- hank_step2/results/*.log are committed run logs that
+# STEP2_LOG.md cites as evidence, and a *.log rule would silently swallow new ones.
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.out
+*.synctex.gz
+*.tdo
+*.toc
+
+# Generated PDFs.
+*.pdf
+
 # KMV replication package (openICPSR 231376): third-party, local only.
 data/kmv_replication/
 data/KMV_replication/
