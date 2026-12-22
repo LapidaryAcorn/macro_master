@@ -5349,8 +5349,268 @@ workers. All 8 moments, not only kurt Δ1:
 
 ---
 
+## 34. Does the discretized process depend on β₁? (2026-12-22)
+
+**Why.** The supervisor asked whether the chain that goes to HANK looks
+very different depending on β₁, with β > 0 as the only restriction. No new
+estimation; one process (≈ 6 min for the chains, ≈ 17 min for HANK).
+
+### 34.1 Design
+
+- `scripts/beta1_chains.py` writes `output/beta1_chains/report.json` and the
+  chains `output/beta1_chains/<set>/chain_ours_5x15`, `chain_kmv_3x11`.
+- `scripts/beta1_chains_report.py` writes `tables.md` (all tables in full)
+  and `fig_beta1_chains.png` (also `figures/06_beta1_chains.png`).
+- Four parameter sets, all in continuous rates β_c, λ_c (per quarter, §33.4):
+
+  | set | λ₁ | β₁_c | σ₁ | λ₂ | β₂ | σ₂ | hl₁ (q) | hl₂ (yr) |
+  |---|---|---|---|---|---|---|---|---|
+  | (a) v4, β₁ ≤ 1 (§32), converted | 0.114 | 1.151 | 1.730 | 0.00906 | 0.00904 | 1.326 | 0.55 | 9.6 |
+  | (b) A1 de04, Euler (§33.2), converted | 0.164 | 3.069 | 1.820 | 0.01228 | 0.00647 | 1.117 | 0.21 | 9.2 |
+  | (c) P2 de03, exact integral (§33.9) | 0.199 | 3.405 | 2.390 | 0.01289 | 0.00461 | 1.011 | 0.19 | 9.9 |
+  | (d) P2 de01, exact integral (§33.9) | 0.670 | 19.345 | 2.782 | 0.01408 | 0.00409 | 0.978 | 0.035 | 9.5 |
+
+- **Our 5 × 15 chain:** the `build_chains` procedure unchanged
+  (`km.our_chain_kmv_design`). One global scale matches the chain's
+  var(log y) to the **exact continuous process** (exact_sim, M = 1, 400k,
+  seed 4242), as P2's finalize did for (d). Scale factors 1.002–1.019.
+  - For (d) the chain rebuilt here is identical to `pl_exact/chain_ours_5x15`
+    (ergodic 0.764).
+- **KMV's 3 × 11:** `km.kmv_discretize` (DFLS of the grid widths to the
+  data targets), wherever it can be built (§34.3).
+- **Panels:** 400k workers, 11 years, from the ergodic distribution,
+  seed 987654. Each set is simulated as:
+  - **the chain as an exact CTMC** (new): exponential holding times of the
+    combined generator Q, annual income = ∫ exp(z) over the year.
+    - Numba, `_ctmc_panel`.
+    - Check: the mean annual flow equals 4·π·e within MC noise.
+  - the chain as HANK uses it (quarterly P, year = sum of 4 quarters), for
+    reference;
+  - the continuous process, exact integral (exact_sim, M = 1);
+  - for (a) and (b) also the estimation model (Euler 4/q, 16 points per
+    year, Euler units).
+- **Statistics:**
+  - the 8 moments in KMV's design (one cross-section, 4-year gap);
+  - the ergodic variance (z₁, z₂, total). For the process it is the reset
+    formula λσ²/(λ+2β);
+  - the autocorrelation of annual log y at lags 1, 5, 10 (corr of year 0
+    and year k);
+  - percentiles of the 1-year change, pooled over the 10 consecutive pairs.
+
+### 34.2 Our 5 × 15 chain: chain vs process
+
+Main lines (full tables: `output/beta1_chains/tables.md`). "proc" = the
+exact continuous process, "CTMC" = the 5 × 15 chain simulated exactly.
+
+| | target | (a) proc | (a) CTMC | (b) proc | (b) CTMC | (c) proc | (c) CTMC | (d) proc | (d) CTMC |
+|---|---|---|---|---|---|---|---|---|---|
+| var y | 0.691 | 0.659 | 0.651 | 0.636 | 0.624 | 0.694 | 0.681 | 0.695 | 0.670 |
+| var Δ1 | 0.260 | 0.191 | 0.172 | 0.128 | 0.114 | 0.256 | 0.213 | 0.253 | 0.173 |
+| var Δ5 | 0.477 | 0.424 | 0.408 | 0.361 | 0.346 | 0.478 | 0.436 | 0.477 | 0.401 |
+| kurt Δ1 | 15.24 | 15.1 | 14.8 | 20.2 | 20.4 | 14.0 | 12.3 | 14.9 | 11.2 |
+| kurt Δ5 | 9.88 | 12.2 | 11.5 | 12.8 | 12.2 | 9.9 | 9.4 | 9.9 | 9.4 |
+| <0.1 | 0.450 | 0.505 | 0.565 | 0.559 | 0.603 | 0.466 | 0.524 | 0.454 | 0.483 |
+| <0.2 | 0.669 | 0.646 | 0.677 | 0.741 | 0.747 | 0.650 | 0.661 | 0.630 | 0.669 |
+| <0.5 | 0.843 | 0.858 | 0.862 | 0.903 | 0.913 | 0.833 | 0.853 | 0.837 | 0.849 |
+| f | – | 0.127 | 0.218 | 0.494 | 0.618 | 0.006 | 0.087 | 0.004 | 0.180 |
+| ergodic z₁ | – | 0.141 | 0.144 | 0.086 | 0.086 | 0.162 | 0.167 | 0.132 | 0.137 |
+| ergodic z₂ | – | 0.587 | 0.598 | 0.607 | 0.610 | 0.596 | 0.616 | 0.605 | 0.627 |
+| ergodic total | – | 0.728 | 0.742 | 0.694 | 0.697 | 0.759 | 0.783 | 0.736 | 0.764 |
+| AC lag 1 | – | 0.855 | 0.868 | 0.899 | 0.908 | 0.815 | 0.844 | 0.818 | 0.871 |
+| AC lag 5 | – | 0.630 | 0.639 | 0.664 | 0.671 | 0.611 | 0.634 | 0.610 | 0.652 |
+| AC lag 10 | – | 0.440 | 0.443 | 0.457 | 0.462 | 0.431 | 0.446 | 0.424 | 0.455 |
+| Δ1 p1 / p99 | – | −1.36 / 1.42 | −1.35 / 1.38 | −1.16 / 1.17 | −1.12 / 1.14 | −1.65 / 1.67 | −1.59 / 1.60 | −1.64 / 1.65 | −1.29 / 1.29 |
+| Δ1 p5 / p95 | – | −0.63 / 0.65 | −0.62 / 0.62 | −0.48 / 0.49 | −0.46 / 0.46 | −0.75 / 0.76 | −0.67 / 0.67 | −0.73 / 0.73 | −0.69 / 0.69 |
+| Δ1 p25 / p75 | – | −0.10 / 0.09 | −0.06 / 0.05 | −0.08 / 0.08 | −0.06 / 0.06 | −0.12 / 0.11 | −0.09 / 0.09 | −0.12 / 0.12 | −0.11 / 0.11 |
+| mass of Δ1 in (−0.01, 0] | – | 0.073 | 0.412 | 0.070 | 0.325 | 0.062 | 0.267 | 0.034 | 0.057 |
+
+Estimation model for reference: (a) f 0.028, var Δ1 0.250; (b) f 0.011,
+var Δ1 0.255.
+
+**Findings.**
+
+1. **(a) and (b) are not the processes that were fitted.**
+   - Their continuous version (β_c, exact aggregation) misses the
+     transitory moments: var Δ1 0.191 / 0.128 against the target 0.260;
+     f 0.13 / 0.49 against 0.028 / 0.011 in the estimation model.
+   - This is §33.6 again: the Euler-4/q estimate is a discrete 16-point
+     model. Its chain in β_c discretizes a different, worse-fitting
+     process.
+   - Only (c) and (d) fit the data as continuous processes (f 0.006 / 0.004).
+   - The question "does the chain depend on β₁" is therefore clean only
+     for (c) vs (d). (a) and (b) mix in the time-aggregation error.
+2. **The persistent part does not depend on β₁.**
+   - Chain z₂ ergodic: 0.598 / 0.610 / 0.616 / 0.627, within ±2.5%.
+   - Chain total: 0.697–0.783 (±6%). Between the two sets that fit,
+     (c) vs (d): 0.783 vs 0.764 (−2.4%).
+   - Annual AC at lags 5 and 10: 0.63–0.67 and 0.44–0.46 in all four.
+3. **The transitory part does depend on β₁, and the 5 × 15 chain loses
+   part of it.**
+   - var Δ1: (a) 0.172, (b) 0.114, (c) 0.213, (d) 0.173.
+   - Against its own process the chain is 10% (b) to 32% (d) too low.
+     (d)'s z₁ (half-life 3 days) is the hardest for a 5-point grid.
+   - The chain's tails are thinner than the process's. In (d) p1/p99 is
+     ±1.29 vs ±1.65, and kurt Δ1 is 11.2 vs 14.9.
+4. **The atom at Δ = 0.**
+   - In the chain, z₁ sits at 0 with probability 0.93–0.97 (5 × 15 grid,
+     reset process). A worker whose z₂ also does not move has exactly the
+     same income in both years.
+   - Mass of Δ1 in (−0.01, 0]: (a) 0.41, (b) 0.33, (c) 0.27, (d) 0.06,
+     against 0.03–0.07 in the process.
+   - The faster z₁, the smaller the atom: at β₁_c = 19 z₁ leaves 0 more
+     often (λ₁ 0.67).
+   - This drives the frac < 0.1 error of the chain (+6 pp in (a), +3 pp
+     in (d)).
+5. **The simulation method matters more than β₁ for some moments.**
+   HANK sees the chain at quarterly frequency (P, year = 4 quarter points),
+   and there frac < 0.1 is 0.59 / 0.65 / 0.64 / 0.72 against 0.45 in the
+   data. The mass in (−0.01, 0] is 0.58–0.70 for all four.
+   - Reason: a quarterly z₁ state is held for the whole quarter, while in
+     the CTMC it averages out within the quarter.
+   - The 5 × 15 chain's quarterly z₁ persistence (AC of z₁ over one
+     quarter): (a) 0.28; (b), (c), (d) 0.04 / 0.03 / 0.00. For the HANK
+     household, z₁ in (b)–(d) is an iid quarterly shock. In (a) it lasts
+     about two quarters.
+
+### 34.3 KMV's 3 × 11 procedure
+
+| set | built? | DFLS f | ergodic z₁ / z₂ / total | CTMC: var Δ1 / kurt Δ1 / <0.1 |
+|---|---|---|---|---|
+| (a) | yes | 0.946 | 0.601 / 0.547 / 1.149 | 0.362 / 4.5 / 0.221 |
+| (b) | yes | 0.364 | 0.714 / 0.744 / 1.457 | 0.232 / 8.5 / 0.244 |
+| (c) | yes | 0.545 | 1.161 / 0.695 / 1.856 | 0.277 / 5.9 / 0.211 |
+| (d) | **no** | – | – | – |
+
+- For comparison, (a) with β₁ = 1 in Euler units (§32.6) had f 0.140 and
+  total 0.890.
+- **Why it breaks for β₁ > 1.** KMV's generator (`km.kmv_generator`,
+  TransitionMatrix.f90) moves the drift to the interpolated point
+  (1 − β)·y. That is one Euler step of a whole quarter.
+  - For β ≤ 1 that point lies between 0 and y.
+  - For β > 1 it lies on the other side of zero. The mean drift −βy is
+    kept, but the drift becomes jumps across zero, and the z₁ variance
+    inflates (0.60–1.16 against 0.09–0.17 in the process).
+  - Already (a) is affected: in continuous units β₁_c = 1.15 > 1.
+  - KMV's procedure is therefore coherent only for β ≤ 1 per quarter. That
+    is a substantive reason for KMV's cap (§32.1, E4), though only for
+    their discretization: the cap protects the discretization, not the
+    estimate.
+- **(d): it cannot be built.** I + dt·Q (dt = 1/4 quarter, KMV's
+  Simulate.f90) already has negative entries at the starting grid, so
+  KMV's code would stop. For comparison, on our 5 × 15 grid for (d) the
+  minimum is −7.4.
+  - The 5 × 15 chain has no such problem: it uses expm(Q).
+  - For (b) and (c), I + dt·Q is also negative (min −0.34 / −0.49) for our
+    5 × 15 grid, but KMV's 3 × 11 grid has wider spacing, so there it is
+    still ≥ 0.
+- **Conclusion:** the 3 × 11 chains here are not comparable across β₁.
+  They are reported, not interpreted.
+
+### 34.4 HANK steady state (swap_death, 5 × 15 chains of a, c, d)
+
+`hank_step2/beta1_steady_state.py` writes
+`hank_step2/results/beta1_steady_state.json`. The model is one-asset ARS
+with KMV death (ζ = 1/180), r = 0.005, wN = 0.7. One steady state takes
+≈ 2 s; it was run sequentially in one process.
+
+- **"fixed"**: the same household parameters for all three chains, those of
+  the Polish swap_death run (`results/swap_death_pol.json`: β_hi 0.9979,
+  Δβ 0.1252, ω 0.691). It is household partial equilibrium: A is
+  reported, not targeted. Every difference comes from the chain.
+- **"recalibrated"**: (β_hi, Δβ, ω) are recalibrated to A = 20, labour
+  MPC 0.20 and the SCF Lorenz curve, with `v4_steady_state.run` (3 starts,
+  ≈ 5–6 min per chain).
+- **The recalibration does not converge for any chain.**
+  - β_hi goes to the upper bound 0.99999 and Δβ to the upper bound 0.30.
+  - The labour MPC stays at 0.33 instead of 0.20; A ≈ 19.9.
+  - So on the v4-type Polish chains one-asset + death again cannot reach
+    the targets. This time the MPC is too high (§24.6 had it too low on
+    v2).
+
+| | (a) fixed | (c) fixed | (d) fixed | (a) recal. | (c) recal. | (d) recal. |
+|---|---|---|---|---|---|---|
+| chain var(log e) | 0.742 | 0.783 | 0.764 | 0.742 | 0.783 | 0.764 |
+| household A | 18.18 | 18.30 | 19.15 | 19.92 | 19.84 | 19.88 |
+| **mean quarterly MPC** (lump sum, Jacobian) | **0.269** | **0.213** | **0.228** | 0.369 | 0.372 | 0.382 |
+| mean quarterly MPC (policy function) | 0.263 | 0.210 | 0.227 | 0.368 | 0.371 | 0.381 |
+| labour-income MPC, impact | 0.207 | 0.169 | 0.180 | 0.336 | 0.325 | 0.332 |
+| **share at the borrowing constraint** | **0.221** | **0.120** | **0.134** | 0.339 | 0.338 | 0.351 |
+| share with a < 1 quarter's income | 0.390 | 0.403 | 0.412 | 0.451 | 0.462 | 0.475 |
+| **var(log c)** | **0.623** | **0.659** | **0.679** | 0.650 | 0.691 | 0.704 |
+| var(c)/E(c)² | 2.42 | 1.84 | 2.08 | 5.60 | 4.51 | 5.16 |
+| top-10% wealth share | 0.699 | 0.653 | 0.664 | 0.724 | 0.691 | 0.704 |
+
+**Findings.**
+- **With fixed parameters the chain (a) gives a higher MPC (0.269 vs
+  0.213 / 0.228) and nearly twice the share at the constraint (0.22 vs
+  0.12 / 0.13).**
+  - The cause is the quarterly persistence of z₁ (§34.2, point 5). In (a)
+    a negative z₁ state lasts about two quarters (AC 0.28), so it hits
+    households with little liquidity. In (c) and (d) it is practically iid
+    per quarter and is buffered by small savings.
+  - So the difference is not "large β₁ vs small", but β₁_c ≈ 1 (the cap)
+    vs β₁_c ≥ 3. Between (c) and (d), with β₁_c 3.4 vs 19.3, it is
+    0.213 vs 0.228 and 0.120 vs 0.134.
+- var(log c) follows var(log e): 0.62 / 0.66 / 0.68.
+- **Recalibrated** (all three equally unconverged, at the same bounds),
+  the three chains are practically the same: MPC 0.37–0.38, HtM
+  0.34–0.35, A 19.8–19.9. The calibration absorbs the difference.
+  The comparison is valid only to the extent the calibration is, and here
+  it is not.
+
+### 34.5 Conclusion
+
+- **For the two estimates that fit as continuous processes, (c) β₁_c ≈ 3.4
+  and (d) β₁_c ≈ 19.3, our 5 × 15 chain is practically the same in what
+  HANK uses:**
+  - ergodic total 0.783 vs 0.764, z₂ 0.616 vs 0.627;
+  - annual AC 0.84–0.87 / 0.63–0.65 / 0.45;
+  - quarterly z₁ ≈ iid in both;
+  - fixed-parameter HANK: MPC 0.213 vs 0.228, HtM 0.120 vs 0.134.
+- **The supervisor's answer: under the β > 0 restriction alone, β₁ is
+  weakly identified (§33.9), but the chain for HANK is not sensitive to
+  it.** Above β₁_c ≈ 3 the transitory component is iid per quarter
+  anyway.
+- **The real difference is (a) vs the rest.** The cap β ≤ 1 (in Euler
+  units, β₁_c 1.15) gives a z₁ lasting about two quarters. In HANK with
+  fixed parameters that means twice as many households at the constraint
+  and an MPC higher by 0.04–0.06.
+  - Moreover, (a) and (b) as continuous processes do not fit the targets
+    (f 0.13 / 0.49). Their chains carry the time-aggregation error of
+    §33.6.
+- **KMV's 3 × 11 procedure is coherent only for β ≤ 1** (drift to
+  (1 − β)y). It cannot be built at all for (d). It is not a basis for the
+  comparison.
+- **Weaknesses of the 5 × 15 chain** (shared by all four, to report):
+  - an atom at Δ = 0 (largest in (a));
+  - var Δ1 10–32% below the process;
+  - thinner tails at very fast z₁ (d).
+  These are discretization properties (5 points for z₁), not properties
+  of β₁.
+
+### 34.6 Still to do (user's decision)
+
+- Which estimate goes to HANK as the Polish baseline: (d) the OOS-best,
+  β₁_c at the technical bound; or (c), interior and practically the same
+  chain.
+- The one-asset + death calibration on the v4-type chains does not
+  converge: MPC 0.33 at the bounds of β. Options are two-asset (§24.6,
+  STEP2_LOG §S6), a wider β box, or other targets.
+- A finer z₁ grid (e.g. 7 or 9 points) would reduce the Δ = 0 atom and the
+  var Δ1 loss. It is cheap (a chain plus one CTMC panel per grid) if the
+  supervisor wants it.
+
+---
+
 ## Open decisions (not yet settled)
 
+- **§34 (2026-12-22): the chain for HANK hardly depends on β₁ above ≈ 3.**
+  (c) β₁_c 3.4 and (d) 19.3 give practically the same 5 × 15 chain (ergodic
+  0.78 / 0.76, z₁ iid per quarter; fixed-parameter HANK MPC 0.21 / 0.23,
+  HtM 0.12 / 0.13). The β ≤ 1 cap (a) differs: z₁ lasts ~2 quarters, HtM
+  0.22, MPC 0.27, and as a continuous process it misfits. KMV's 3 × 11 is
+  coherent only for β ≤ 1. Open: (c) or (d) as baseline; the one-asset
+  recalibration does not converge on these chains (MPC 0.33 at the β bounds).
 - **v4_nob (§33, 2026-11-24): the time aggregation.** The Euler-4/q
   estimate is an exact discrete model (16 points per year), not a continuous
   process: its continuous equivalent (β_c, λ_c) converges only at 128–256
