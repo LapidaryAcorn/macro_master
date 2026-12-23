@@ -308,8 +308,7 @@ class HetBlockDeath2D(HetBlock):
     def _jacobian(self, ss, inputs, outputs, T, h=1E-4, twosided=False):
         """as in HetBlock, but the expectation vectors are built one output at a time:
         with 135 x 51 x 80 states and T = 300 each set takes 1.3 GB"""
-        from sequence_jacobian.blocks.support.law_of_motion import CombinedTransition
-        from sequence_jacobian.classes import JacobianDict
+        from sequence_jacobian.blocks.het_block import CombinedTransition, JacobianDict
         ss = self.extract_ss_dict(ss)
         outputs = self.M_outputs.inv @ outputs
         exog, endog = self.make_exog_law_of_motion(ss), self.make_endog_law_of_motion(ss)
