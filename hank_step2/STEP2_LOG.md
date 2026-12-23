@@ -512,6 +512,30 @@ Full record: DECISIONS §35.
     (maximum-entropy) discretization of X.
 - Stages 2–5 not started.
 
+## S8. Two-asset step 2: 1c closed, stages 2–3 (2026-12-23)
+
+Full record: DECISIONS §35.4 and §36.
+- **1c closed.** Maximum entropy is infeasible for (c) and (d); log/level
+  n₁ = 9 is used (`output/qchain/chain_*`). The criterion was relaxed after
+  the results, and (c) still misses it by 0.6 pp on kurt Δ1.
+- **Stage 2.** The SSJ example is reproduced. KMV-like model:
+  `twoasset_kmv.py` (death, borrowing wedge, κ₀ + convex cost, profit split,
+  individual labour supply; variant with sticky wages).
+- **KMV's own solver** rewritten in Python (`kmv_fd.py`) reproduces Table 5
+  exactly. Two findings:
+  - KMV divide log productivity by 1.85 when hours are chosen;
+  - their steady state is not converged in the a grid (A/GDP 2.92 → 4.15 →
+    4.86 with 40 / 80 / 160 points). Ours converges to the same solution from
+    above.
+- **Stage 3. STOP.** MPC 16.7%, direct / w / T / r_a = 26 / 45 / 30 / −1, all
+  markets clear. The HtM shares miss ±3 pp (+3.6 / +5.6 / +5.2) and liquid
+  wealth misses by 0.1 pp. Cause: the mass at exactly b = 0 depends on the
+  scheme and the grid. On $1,000 bands all targets are met.
+- **Commands:**
+  - `s3_calibrate.py --out output/twoasset/cal_kmv_ind` (≈ 25 min, resumable);
+  - `s3_irf.py --cal … --out …` (≈ 4 min);
+  - `s3_report.py`.
+
 ## Open (step 2)
 
 - **The one-asset calibration with our chains (§S4–S5, resolved for FRA/GER).**

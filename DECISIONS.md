@@ -5796,8 +5796,210 @@ targets.
 
 ---
 
+## 36. Step 2 on the two-asset model: stages 2–3, the model and its validation on KMV (2026-12-23)
+
+**Outcome: STOP at the end of stage 3.** Every criterion is met except the
+hand-to-mouth shares (b = 0 and b < 0), and mean liquid wealth is 0.1 pp
+outside its band. The cause is identified (§36.4). Nothing was adjusted to
+make the result pass.
+
+### 36.1 Stage 2: the example and the model
+
+- **The SSJ example `two_asset`, unchanged**
+  (`output/twoasset/example_unchanged.json`): β 0.9726, χ₁ 4.884, asset market
+  1.8e-14, goods market 1.9e-8. It agrees with STEP2_LOG §S6.
+- **Our model:** `hank_step2/twoasset_kmv.py` (new file; the package is not
+  edited).
+  - The household problem is solved by EGM in b with exact treatment of the
+    kinks: the inaction region from the linear cost κ₀, the jump of the
+    interest rate at b = 0, and the borrowing limit.
+  - The distribution is a linear system (GMRES). Death enters the law of
+    motion and the Jacobians.
+  - `tests/test_twoasset_kmv.py`: the aggregate household budget closes to
+    1e-5, and KMV's own scheme reproduces Table 5.
+
+| element | KMV (2018) | our model | what stays different, and why |
+|---|---|---|---|
+| time | continuous | quarters | needed for sequence_jacobian. At KMV's parameters a half-quarter step moves the shares by < 1 pp and A by +11% (`timestep.jsonl`); recalibration absorbs the latter |
+| death | 1/180 per quarter, annuities, newborns at a = b = 0 | same | – |
+| preferences | IES 1, Frisch 1, separable | same | – |
+| labour supply | individual hours, flexible wage | **same in the baseline**; variant with unions and sticky wages (as in the SSJ example) | KMV cap hours at 1; we do not (the cap binds for 2.4% of their households) |
+| productivity | log earnings state / (1 + 0.85·Frisch) = /1.85 | same | **see §36.2** |
+| production | α 0.33, δ 7% p.a. | same | no investment adjustment costs in either |
+| prices | ε 10, slope 0.1, future discounted at r_a | same | – |
+| profits | ω = α = 33% to the illiquid account, the rest in proportion to productivity, taxed at 30% | same | – |
+| illiquid return | r_a = MPK − δ, 5.7% p.a.; equity priced at r_a | same | – |
+| liquid return | 2% p.a. | same | set one quarter ahead: the shock reaches households through r_t from t = 0 |
+| government | tax 30%, T = 6% of GDP, T adjusts | same | G is the residual; B_g = households' liquid wealth |
+| Taylor rule | φ = 1.25 | same | – |
+| borrowing | limit $16,500, wedge calibrated (6% p.a. in KMV) | same | the wedge is calibrated here too: 5.8% p.a. |
+| adjustment cost | κ₀\|d\| + convex, κ₁ pinned by κ₀, κ₂ | same function, same pinning | applied to the quarterly deposit instead of a flow |
+| tax on a at the top of the grid | yes (numerical) | same | no mass there |
+| grids | 40 a × 50 b × 33 y | 40 × 51 × 33, same spacing | one extra point at −1e-5 for the rate kink |
+| solution of the transition | nonlinear | first order (sequence-space Jacobians) | the shock is small |
+
+### 36.2 Finding 1: KMV shrink the productivity grid by 1.85
+
+- **What:** with labour supply switched on, `Grids.f90` l. 28 and
+  `SetParameters.f90` l. 43–44 divide the log earnings states by
+  1 + 0.85 × Frisch = 1.85.
+  - The paper refers to this only in general terms (p. 720 and online Appendix
+    D.1: from individual male earnings to household productivity). The number
+    0.85 is in the code.
+- **Why:** hours respond to productivity and amplify earnings differences.
+- **Size:** the variance of log productivity is 0.846 / 1.85² = 0.247.
+- **For Poland:** the same division has to be applied to the Polish chain in
+  S2–S3. Otherwise Poland and KMV would be treated differently. To be
+  confirmed by the user.
+
+### 36.3 Finding 2: KMV's steady state is not converged in the a grid
+
+**Replica of KMV's own solver** (`hank_step2/kmv_fd.py`, a line-by-line Python
+version of their Fortran steady state, with their parameters):
+
+| | A / annual GDP | B / annual GDP | b=0, a=0 | b=0, a>0 | b<0 | adjusting | costs / GDP |
+|---|---|---|---|---|---|---|---|
+| KMV, Table 5 / text | 2.92 | 0.23 | 10% | 19% | 15% | ≈ 80% | < 4% |
+| replica, their 40 × 50 grid | **2.920** | **0.233** | **10.3** | **18.6** | **14.6** | **80.4** | **3.98** |
+
+The replica is exact, so KMV's economy is understood down to the code.
+
+**Refining the grids at the same parameters** (bands: |b| or a ≤ $1,000):
+
+| scheme | a points | b points | A | B | b=0,a=0 | b=0,a>0 | b<0 | \|b\|≤$1k & a≤$1k | \|b\|≤$1k | b<−$1k |
+|---|---|---|---|---|---|---|---|---|---|---|
+| KMV | 40 | 50 | 2.92 | 0.233 | 10.3 | 18.6 | 14.6 | 20.3 | 49.0 | 11.2 |
+| KMV | 40 | 100 | 2.92 | 0.232 | 6.1 | 16.0 | 15.9 | 19.0 | 47.4 | 12.5 |
+| KMV | 80 | 50 | 4.15 | 0.206 | 1.0 | 26.8 | 14.3 | 17.6 | 49.1 | 10.8 |
+| KMV | 80 | 100 | 4.13 | 0.204 | 0.8 | 17.7 | 15.7 | 16.9 | 50.0 | 12.2 |
+| KMV | 160 | 50 | 4.86 | 0.191 | 0.0 | 25.9 | 14.1 | 15.5 | 50.5 | 10.5 |
+| ours | 40 | 51 | 6.35 | 0.217 | 3.5 | 45.2 | 14.8 | 8.1 | 53.5 | 12.1 |
+| ours | 80 | 51 | 5.47 | 0.233 | 0.7 | 47.2 | 14.8 | 12.7 | 52.7 | 12.1 |
+| ours | 160 | 51 | 5.11 | 0.240 | 0.6 | 47.2 | 14.8 | 13.0 | 52.5 | 12.1 |
+
+- **The two schemes approach the same solution from opposite sides**
+  (A: 2.9 → 4.1 → 4.9 and 6.3 → 5.5 → 5.1). This validates our solver.
+- At KMV's published parameters the accurate illiquid wealth is about 5 times
+  annual GDP, not 2.92. Their parameters are calibrated to a 40-point grid.
+  Recalibration absorbs this (mainly through ρ), so it need not affect their
+  conclusions, but their parameters cannot be carried over to another solver.
+- **The mass at exactly b = 0 is a property of the grid and the scheme.**
+  Finite differences spread it to neighbouring points; EGM keeps it in one
+  point. On $1,000 bands the schemes agree.
+- Our own 40-point grid is not converged either (−14% in A from 40 to 80
+  points at fixed parameters).
+
+### 36.4 Stage 3: calibration and validation
+
+Free parameters as in KMV: ρ, κ₀, κ₂, wedge (κ₁ pinned), plus the labour
+disutility from N = 1. Least squares on five targets
+(`hank_step2/s3_calibrate.py`). Then ρ is moved so that the illiquid market
+clears (`hank_step2/s3_irf.py`).
+
+- **Baseline** = individual labour supply, productivity / 1.85.
+- **Sticky wages** = unions, exogenous hours, raw chain.
+- **Bands** = the baseline calibrated to the $1,000 bands of KMV's own steady
+  state instead of the exact mass. **Diagnostic only; these are not the
+  agreed targets.**
+
+| | KMV model | criterion | baseline | sticky wages | bands |
+|---|---|---|---|---|---|
+| **targets** |  |  |  |  |  |
+| illiquid / annual GDP | 2.92 | 2.92 ± 5% | 2.919 | 2.920 | 2.920 |
+| liquid / annual GDP | 0.23 | 0.26 ± 5% | 0.273 | 0.281 | 0.258 |
+| b = 0, a = 0 (%) | 10 | 10 ± 3 | 13.6 | 8.9 | 13.8 |
+| b = 0, a > 0 (%) | 19 | 20 ± 3 | 25.6 | 30.0 | 30.9 |
+| b < 0 (%) | 15 | 15 ± 3 | 20.2 | 21.7 | 15.0 |
+| \|b\| and a ≤ $1k (%) | 20.3 (replica) | – | 22.1 | 14.9 | 21.4 |
+| \|b\| ≤ $1k (%) | 49.0 (replica) | – | 46.5 | 44.7 | 50.0 |
+| b < −$1k (%) | 11.2 (replica) | – | 15.1 | 18.0 | 12.2 |
+| **not targeted** |  |  |  |  |  |
+| quarterly MPC, $500 (%) | 16 | 12–22 | 16.7 | 18.7 | 18.0 |
+| liquid: top 1 / 10% (%) | 18 / 75 | – | 21 / 75 | 25 / 80 | 21 / 75 |
+| liquid: Gini | 0.86 | – | 0.92 | 0.95 | 0.91 |
+| illiquid: top 1 / 10% (%) | 40 / 88 | – | 38 / 89 | 23 / 77 | 34 / 86 |
+| illiquid: Gini | 0.82 | – | 0.92 | 0.87 | 0.91 |
+| share adjusting (%) | ≈ 80 | – | 79 | 80 | 86 |
+| transaction costs / GDP (%) | < 4 | – | 5.7 | 3.8 | 5.1 |
+| **Table 7** (year 1) |  |  |  |  |  |
+| change in r_b (pp p.a.) | −0.28 | – | −0.23 | −0.36 | −0.23 |
+| elasticity of Y / I | −3.96 / −9.43 | – | −3.22 / −9.54 | −4.49 / −15.68 | −3.32 / −9.88 |
+| elasticity of C | −2.93 | – | −2.74 | −3.06 | −2.76 |
+| partial-equilibrium elasticity of C | −0.55 | – | −0.72 | −0.58 | −0.65 |
+| direct: r_b (%) | 19 | < 40 | 26.2 | 19.1 | 23.6 |
+| indirect: w + profits (%) | 51 | – | 45.1 | 35.6 | 47.3 |
+| indirect: T (%) | 32 | – | 30.1 | 41.7 | 30.6 |
+| indirect: r_a and q (%) | −2 | – | −1.3 | 3.6 | −1.5 |
+| sum of channels (%) | 100 | 100 ± 1 | 100.0 | 100.0 | 100.0 |
+| goods-market error / max dC | – | ≈ 0 | 3e−03 | 2e−06 | 2e−03 |
+| **parameters** |  |  |  |  |  |
+| ρ (p.a., %) | 5.1 | – | 5.43 | 5.95 | 5.46 |
+| κ₀ / κ₂ | 0.044 / 0.40 | – | 0.088 / 0.33 | 0.069 / 0.52 | 0.058 / 0.34 |
+| wedge (p.a., %) | 6.0 | – | 5.8 | 6.5 | 6.6 |
+
+(Table from `hank_step2/s3_report.py`. KMV's channel "w" is wages + profits,
+and their elasticities are per quarterly change of r_b; both confirmed in
+`Matlab/Decomposition.m`.)
+
+**Criteria, baseline:**
+
+| criterion | result | met? |
+|---|---|---|
+| illiquid ±5% | 0.0% | yes |
+| liquid ±5% | +5.1% (vs 0.26) | **no, by 0.1 pp** |
+| b = 0 & a = 0, ±3 pp | +3.6 pp | **no** |
+| b = 0 & a > 0, ±3 pp | +5.6 pp | **no** |
+| b < 0, ±3 pp | +5.2 pp | **no** |
+| MPC 0.12–0.22 | 0.167 | yes |
+| direct effect < 40% | 26% | yes |
+| markets clear | illiquid 0.02% in steady state; goods market 0.3% of the C response | yes |
+| decomposition 100 ± 1% | 100.0% | yes |
+
+**Diagnosis.**
+1. The three shares are not independent of the solver (§36.3). KMV's scheme
+   puts 18.6% of households at exactly b = 0 with a > 0; the same scheme with
+   finer grids gives 16–27%, ours 44–47% at the same parameters.
+2. Targeting the exact mass therefore pulls our model away from KMV's economy:
+   it compensates with more borrowers (20% instead of 15%).
+3. With the same households measured on $1,000 bands ("bands"), all five
+   moments are met within 1.1 pp in calibration, and b < 0 is 15.0%. Only the
+   exact mass at b = 0, a > 0 remains high (31%).
+4. The untargeted results hardly depend on this choice: MPC 0.167 / 0.180,
+   direct effect 26 / 24%, elasticity of C −2.74 / −2.76.
+
+**What the validation shows.**
+- The baseline reproduces KMV's untargeted results: MPC, concentration of
+  illiquid wealth, and the decomposition of the effect of monetary policy
+  (26 / 45 / 30 / −1 against 19 / 51 / 32 / −2).
+- The direct effect is 5–7 pp larger than KMV's.
+- Individual labour supply matters for the composition. With sticky wages the
+  direct effect equals KMV's (19%), but wages + profits fall to 36%, transfers
+  rise to 42%, investment reacts 1.7 times as strongly, and the top of the
+  illiquid distribution is too thin (top 1%: 23%).
+
+**Limits.**
+- One grid (40 × 51). Our A changes by −14% from 40 to 80 points in a at fixed
+  parameters, so stage 4 should use a finer a grid with recalibration.
+- The MPC is the within-quarter response of the consumption policy.
+- The IRF is linear; T = 200 quarters.
+
+### 36.5 Decisions needed before stage 4
+
+1. **Hand-to-mouth targets:** $1,000 bands taken from KMV's replica
+   (recommended), or the exact mass, accepting the misses above.
+2. **Productivity / 1.85 also for Poland** (recommended: the same treatment on
+   both sides).
+3. **Labour supply:** individual hours as the baseline (recommended), sticky
+   wages as robustness.
+4. **a grid** for S1–S3: 80 points with recalibration (recommended).
+
+---
+
 ## Open decisions (not yet settled)
 
+- **§36.5 (2026-12-23): before stage 4 of the two-asset step.** HtM targets on
+  $1,000 bands or exact mass; productivity / 1.85 for Poland too; individual
+  labour supply as the baseline; 80-point a grid.
 - ~~§35 (2026-12-23): two-asset step 2, stage 1 stopped at 1c.~~ **Settled,
   §35.4:** log/level n₁ = 9. 1b (USA, `uex`) runs after stages 2–3.
 - **§34 (2026-12-22): the chain for HANK hardly depends on β₁ above ≈ 3.**

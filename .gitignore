@@ -29,3 +29,4 @@ thesis*.zip
 # KMV replication package (openICPSR 231376): third-party, local only.
 data/kmv_replication/
 data/KMV_replication/
+output/twoasset/*.pkl
