@@ -6066,12 +6066,55 @@ Options: (A) keep 1.85 as KMV do and report the shortfall; (B) divisor 1.5;
 earnings equal the chain exactly. Recommended: A as the baseline, C for both S1
 and S2 next to it. 1b continues, since it does not depend on this.
 
+## 37. Stage 4: decisions and thresholds fixed before the results (2026-12-23)
+
+Written on 2026-12-23, 20:30, **before** any S1 or S2 result exists: 1b is
+still running and there is no USA chain.
+
+### 37.1 Decisions of the user
+
+- **§36.8 is settled; the stop of §36.6, point 2, is lifted.** Version **A** is
+  the main one, version **C** runs alongside it, for S1 and S2.
+  - **A:** individual hours, log productivity / 1.85, as KMV. S0–S3.
+  - **C:** hours not chosen by the household, no division. S1 and S2 only.
+    S1 has its own calibration in C; S2 takes exactly the parameters of S1 of
+    the same version.
+  - **B** (divisor 1.5) is a diagnostic for the supplement only.
+- The thesis table shows, for A, the moments of model earnings next to the
+  chain and the variance shortfall (KMV, USA, Poland).
+- The mechanism of §36.8 is to be confirmed by a number: the response of hours
+  to z₁ and to z₂ separately (§37.3).
+- **USA check after 1b:** if the shortfall of the level variance differs from
+  Poland's by more than 5 pp, report it before interpreting S1 vs S2.
+- **If A and C lead to different conclusions: STOP.** Separate divisors for z₁
+  and z₂ would then be considered. Not computed now.
+
+### 37.2 Thresholds for "S1 and S2 are similar"
+
+Set by the user. All three must hold:
+
+| quantity | similar if the difference S2 − S1 is |
+|---|---|
+| direct effect (share of the year-1 response of C, %) | < 5 pp |
+| quarterly MPC out of $500 (%) | < 2 pp |
+| elasticity of C (year 1) | < 10% of S1's value |
+
+Reading of these rules, also fixed now (mine, not the user's):
+
+- Absolute differences; unrounded values; 80 a-points in both.
+- The verdict comes from the **general-equilibrium** version of S2 (S1's
+  household and policy parameters, new K, prices and N). The partial-equilibrium
+  version (S1's prices and price paths) is reported by the same thresholds. If
+  the two verdicts differ, that is stated next to the main table.
+- "A and C lead to different conclusions" = the verdicts differ, or some
+  quantity crosses its threshold in both versions with opposite signs.
+
 ---
 
 ## Open decisions (not yet settled)
 
-- **§36.8 (2026-12-23): stage 4 stopped.** Productivity / 1.85 leaves the level
-  variance of model earnings 37–39% below the chain. Options A, B, C.
+- ~~§36.8 (2026-12-23): stage 4 stopped by the earnings check.~~ **Settled,
+  §37.1:** A main, C alongside for S1 and S2; thresholds in §37.2.
 - ~~§36.5 (2026-12-23): before stage 4 of the two-asset step.~~ **Settled,
   §36.6.**
 - ~~§35 (2026-12-23): two-asset step 2, stage 1 stopped at 1c.~~ **Settled,
