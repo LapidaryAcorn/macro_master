@@ -5740,16 +5740,66 @@ Stopped before USA (it waits on 1b anyway). Options for the user:
    n = 9, or kurtosis ±25% with the rescale variant).
 4. Leave z₁ as the 5-point chain from the generator (the known error of §34).
 
+### 35.4 1c closed: maximum entropy infeasible, log/level n₁ = 9 is used
+
+**User's decision (2026-12-23).** One attempt with maximum entropy
+(Tanaka–Toda) for X, n₁ = 7 and 9, the same rule for Poland and the USA,
+matched only to the distribution of X implied by the process.
+- New criterion: variances ±7%, kurtoses ±15%, fractions ±5 pp.
+- If it fails: log/level n₁ = 9, no further attempts.
+- **The threshold was relaxed AFTER seeing the results of §35.3** (the first
+  one was ±5% on the variances). Reasons (my reading, for the user to confirm):
+  - the first criterion failed by less than 1 pp on one moment;
+  - the error comes from the number of points, not from the rule;
+  - n₁ = 13 raises the state count from 135 to 195.
+  It is therefore not a pre-specified criterion, and the thesis has to say so.
+
+**Maximum entropy: infeasible** (`scripts/qchain_maxent.py`,
+`output/qchain/maxent.json`).
+- Grid: one point for quiet quarters (|log X| < 0.05), Lloyd-Max centroids on
+  each side. Conditions: E[X]; mean, variance and fourth moment of log X; mass
+  of quiet quarters; lag-1 autocovariance.
+- (c), both seeds, and (d), at n₁ = 7 and 9: a linear program shows that no
+  probabilities on this grid satisfy the conditions. This is not a numerical
+  failure.
+- (a): n₁ = 7 fails (fractions +5.2 / +7.6 pp), n₁ = 9 passes.
+
+**Chains used from now on** (`scripts/qchain_export.py`,
+`output/qchain/chain_*`; errors vs the exact process, mean of 5 panels of 200k,
+in % / pp):
+
+| chain | states | var y | var Δ1 | var Δ5 | kurt Δ1 | kurt Δ5 | <0.1 | <0.2 | <0.5 | relaxed criterion |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **(c) n₁ = 9, baseline** | 135 | −0.1 | +5.9 | +1.8 | **−15.6** | −11.7 | −2.3 | −0.6 | +0.7 | **misses by 0.6 pp** |
+| (d) n₁ = 9 | 135 | +0.5 | **+9.5** | +3.7 | −11.6 | −8.5 | +0.9 | −2.5 | −0.3 | no |
+| (a) n₁ = 9 | 135 | −1.4 | −2.0 | 0.0 | −8.4 | −11.9 | +3.9 | +0.4 | −0.3 | yes |
+| (c) n₁ = 13, stage 5 | 195 | −0.5 | +4.0 | +0.8 | −6.5 | −7.6 | +1.8 | +0.4 | +0.3 | yes |
+
+- **Note:** the baseline (c) n₁ = 9 misses even the relaxed criterion. The
+  −14.2 / −14.6% in §35.3 came from single panels; the mean of five is −15.6%
+  (sd of one panel 0.5 pp). It is used because the user's rule names it as the
+  fallback regardless.
+- (d) is a robustness check only; its known error is var Δ1 +9.5%.
+
+**KMV's published chain as the quarterly model sees it** (P = expm(Q), annual
+income = sum of 4 quarters):
+
+| | var y | var Δ1 | var Δ5 | kurt Δ1 | kurt Δ5 | <0.1 | <0.2 | <0.5 |
+|---|---|---|---|---|---|---|---|---|
+| chain | 0.751 | 0.246 | 0.495 | 11.5 | 10.2 | 0.70 | 0.72 | 0.82 |
+| KMV's targets | 0.70 | 0.23 | 0.46 | 17.8 | 11.6 | 0.54 | 0.71 | 0.86 |
+
+Ergodic variance 0.846; autocorrelation of annual income 0.836 / 0.628 / 0.458
+at 1 / 5 / 10 years. The published chain itself is −35% off on kurt Δ1 at this
+frequency, so our chains are closer to their processes than KMV's to its
+targets.
+
 ---
 
 ## Open decisions (not yet settled)
 
-- **§35 (2026-12-23): two-asset step 2, stage 1 stopped at 1c.** The
-  quarterly chain on the quarterly mean of exp(z₁) does not meet the
-  criterion for Poland (c) at n₁ ≤ 9. Choose: maximum-entropy discretization
-  of X (recommended), n₁ = 11–13, a relaxed criterion, or the old z₁. 1b (USA,
-  `uex`, 12–18 h) waits for the go-ahead. The task message was cut off in
-  stage 4; stage 5 has not been received.
+- ~~§35 (2026-12-23): two-asset step 2, stage 1 stopped at 1c.~~ **Settled,
+  §35.4:** log/level n₁ = 9. 1b (USA, `uex`) runs after stages 2–3.
 - **§34 (2026-12-22): the chain for HANK hardly depends on β₁ above ≈ 3.**
   (c) β₁_c 3.4 and (d) 19.3 give practically the same 5 × 15 chain (ergodic
   0.78 / 0.76, z₁ iid per quarter; fixed-parameter HANK MPC 0.21 / 0.23,

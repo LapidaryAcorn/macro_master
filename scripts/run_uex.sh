@@ -19,7 +19,7 @@ commit_new() {
             n=$(basename "$f" .json)
             git add "$f" output/usa_exact/cache && git commit -q -m "Sec 35 1b: uex start $n finished
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" && echo "committed $n $(date)" >> $L
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>" && echo "committed $n $(date)" >> $L
             git push -q >> $L 2>&1 || echo "push failed $(date)" >> $L
         fi
     done
@@ -30,7 +30,7 @@ checkpoint() {
     if ! git diff --cached --quiet -- output/usa_exact/cache; then
         git commit -q -m "Sec 35 1b: uex evaluation cache checkpoint
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" -- output/usa_exact/cache && git push -q >> $L 2>&1
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>" -- output/usa_exact/cache && git push -q >> $L 2>&1
     fi
 }
 

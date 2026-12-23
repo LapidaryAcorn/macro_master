@@ -171,3 +171,107 @@ def export_quarterly_chain(chain, outdir, prefix="income_process"):
     for k in ("1", "2"):
         np.savetxt(os.path.join(outdir, f"z{k}_P.txt"), chain[k]["P"])
         np.savetxt(os.path.join(outdir, f"z{k}_grid.txt"), chain[k]["grid"])
+
+
+# ------------------------------------------- maximum entropy (Sec 35.4) --
+
+MAXENT_BAND = 0.05        # |log X| < band = "quiet quarter", one grid point
+
+
+def _maxent(q, T, tbar):
+    """Tanaka-Toda (2013): p minimizing KL(p || q) s.t. T @ p = tbar.
+    T (L x n) = moment functions on the grid. Returns (p, max abs residual
+    in units of each function's spread)."""
+    from scipy.optimize import minimize
+    from scipy.optimize import linprog
+    s0 = np.maximum(np.abs(tbar), 1e-3)
+    lp = linprog(np.zeros(len(q)), A_eq=np.vstack([T / s0[:, None], np.ones(len(q))]),
+                 b_eq=np.append(tbar / s0, 1.0), bounds=(0, None))
+    if lp.status != 0:
+        raise ValueError("maximum entropy infeasible: no probabilities on this grid match the moments")
+    sc = np.ptp(T, axis=1)
+    D = (T - tbar[:, None]) / sc[:, None]
+
+    def dual(lam):
+        u = lam @ D + np.log(q)
+        m = u.max()
+        w = np.exp(u - m)
+        s = w.sum()
+        p = w / s
+        g = D @ p
+        return m + np.log(s), g, (D * p) @ D.T - np.outer(g, g)
+
+    r = minimize(lambda l: dual(l)[:2], np.zeros(len(tbar)), jac=True,
+                 hess=lambda l: dual(l)[2], method="trust-exact",
+                 options=dict(gtol=1e-11, maxiter=2000))
+    u = r.x @ D + np.log(q)
+    p = np.exp(u - u.max())
+    p /= p.sum()
+    return p, float(np.abs(D @ p).max())
+
+
+def z1_quarter_chain_maxent(X, n):
+    """Markov chain for log X_q by maximum entropy; only the distribution of X
+    under the process is used (never the annual moments, never data targets).
+      grid: one point for quiet quarters (|log X| < MAXENT_BAND) and (n-1)/2 on
+        each side, Lloyd-Max cells of log X within the side, values = cell
+        means of log X;
+      pi:  min KL from the cell masses s.t. E[X], E[log X], var and fourth
+        central moment of log X, and the mass of quiet quarters;
+      P:   min KL from the empirical joint frequencies of consecutive quarters
+        s.t. both marginals = pi (iterative proportional fitting) and the
+        lag-1 autocovariance of log X (scalar exponential tilt)."""
+    from scipy.optimize import brentq
+    lx = np.log(X)
+    v = lx.ravel()
+    m = (n - 1) // 2
+    lo, hi = v[v <= -MAXENT_BAND], v[v >= MAXENT_BAND]
+    edges = np.concatenate([lloyd_max(lo, m), [-MAXENT_BAND, MAXENT_BAND], lloyd_max(hi, m)])
+    lab = np.searchsorted(edges, lx)
+    cnt = np.bincount(lab.ravel(), minlength=n)
+    g = np.bincount(lab.ravel(), weights=v, minlength=n) / cnt
+    q = cnt / cnt.sum()
+    mu = v.mean()
+    c = v - mu
+    T = np.array([np.exp(g), g, (g - mu) ** 2, (g - mu) ** 4, (np.arange(n) == m).astype(float)])
+    tbar = np.array([X.mean(), mu, np.mean(c ** 2), np.mean(c ** 4), q[m]])
+    pi, res = _maxent(q, T, tbar)
+
+    J0 = np.zeros((n, n))
+    np.add.at(J0, (lab[:, :-1].ravel(), lab[:, 1:].ravel()), 1.0)
+    J0 = np.maximum(J0 / J0.sum(), 1e-14)
+    acov = float(np.mean((lx[:, 1:] - mu) * (lx[:, :-1] - mu)))
+    gc = g - mu
+
+    def joint(th):
+        from scipy.special import logsumexp
+        lK = np.log(J0) + th * np.outer(gc, gc)
+        lp, la = np.log(pi), np.zeros(n)
+        for _ in range(20000):
+            lb = lp - logsumexp(la[:, None] + lK, axis=0)
+            new = lp - logsumexp(lK + lb[None, :], axis=1)
+            done = np.max(np.abs(new - la)) < 1e-13
+            la = new
+            if done:
+                break
+        return np.exp(la[:, None] + lK + lb[None, :])
+
+    f = lambda t: gc @ joint(t) @ gc - acov       # increasing in t
+    h = 0.01
+    while f(-h) > 0 or f(h) < 0:
+        h *= 2
+        if h > 5:
+            raise ValueError("lag-1 autocovariance not attainable on this grid")
+    th = brentq(f, -h, h, xtol=1e-10)
+    J = joint(th)
+    P = J / J.sum(1, keepdims=True)
+    pis = stationary_dist(P)
+    vg = pis @ (g - pis @ g) ** 2
+    return {"grid": g, "P": P, "pi": pis, "edges": edges, "cell_share": q,
+            "maxent_residual": res, "tilt": float(th),
+            "check": {"EX": [float(pis @ np.exp(g)), float(X.mean())],
+                      "var_logX": [float(vg), float(np.var(v))],
+                      "kurt_logX": [float(pis @ (g - pis @ g) ** 4 / vg ** 2),
+                                    float(np.mean(c ** 4) / np.mean(c ** 2) ** 2)],
+                      "mass_quiet": [float(pis[m]), float(q[m])],
+                      "ac1_logX": [float(gc @ (pis[:, None] * P) @ gc / vg), acov / float(np.var(v))]}}
