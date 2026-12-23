@@ -10,7 +10,7 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1 PYTHONIOENCO
 O=output/twoasset; T=$O/kmv_fd_dense.json; L=logs/stage4.log; mkdir -p logs
 US=output/qchain/chain_usa_n9; PL=output/qchain/chain_c_n9
 say() { echo "$* $(date)" >> $L; }
-save() { git add $O/*.json $O/*.jsonl; git commit -q -m "Sec 37 stage 4: $1
+save() { git add $O/*.json $O/*.jsonl $O/*.npz; git commit -q -m "Sec 37 stage 4: $1
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>" -- $O && git push -q || say "push failed"; }
 cal() {  # name chain na labour start...

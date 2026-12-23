@@ -6158,6 +6158,34 @@ Variance of quarterly log earnings, exact split:
   Poland's four starts, the rule gives (c) as the baseline and flags (d), as
   decided in §35.
 
+### 37.5 Band targets from the densest replica, and the test of the S2 code (2026-12-23)
+
+Replica of KMV's solver at their published parameters (`kmv_fd.py`); shares in
+%; the first grid is KMV's own:
+
+| grid a × b | A / annual GDP | \|b\| and a ≤ $1k | \|b\| ≤ $1k | b < −$1k | b = 0, a = 0 | b = 0, a > 0 |
+|---|---|---|---|---|---|---|
+| 40 × 50 | 2.92 | 20.3 | 49.0 | 11.2 | 10.3 | 18.6 |
+| 40 × 100 | 2.92 | 19.0 | 47.4 | 12.5 | 6.1 | 16.0 |
+| 80 × 50 | 4.15 | 17.6 | 49.1 | 10.8 | 1.0 | 26.8 |
+| 80 × 100 | 4.13 | 16.9 | 50.0 | 12.2 | 0.8 | 17.7 |
+| 160 × 50 | 4.86 | 15.5 | 50.5 | 10.5 | 0.0 | 25.9 |
+| **160 × 100** | 4.83 | **14.8** | **51.5** | **12.0** | 0.0 | 17.3 |
+
+- **Targets of stage 4 = the 160 × 100 row** (`kmv_fd_dense.json`), as decided
+  in §36.6. A 320 × 100 run failed (singular matrix in the implicit step), so
+  this is the densest grid available.
+- The liquid bands move by at most 2.5 pp over all grids. The joint band falls
+  from 20.3 to 14.8, and the mass at a = 0, b = 0 goes from 10% to zero.
+- **Limit:** KMV's parameters are held fixed, so A rises from 2.92 to 4.83 on
+  the dense grid, while our calibration still targets A = 2.92. The joint band is
+  therefore taken from a richer economy than the one calibrated. The sequence
+  has not settled in A or in the joint band.
+- **Self-swap test of `s4_run.py swap`:** replacing the KMV chain by itself
+  returns the base economy in A and in C, in partial and general equilibrium
+  (direct effect within 0.01 pp, elasticity of C within 0.0004, K, N and r_b
+  unchanged to 4 digits).
+
 ---
 
 ## Open decisions (not yet settled)

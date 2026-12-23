@@ -224,6 +224,15 @@ def t_divisor():
           "output/twoasset/earnings_check.jsonl; divisor 1.5 is a diagnostic, not used in the paper")
 
 
+def t_bands():
+    """Supplement: the band targets by grid of the replica (KMV's published parameters throughout)."""
+    R = load(os.path.join(TWO, "kmv_fd.json")); ks = sorted(R, key=lambda k: tuple(map(int, k.split("x"))))
+    cols = (("A", .25, 2), ("near_b0_a0", 100, 1), ("near_b0", 100, 1), ("b_lt_m1000", 100, 1), ("poor_htm", 100, 1), ("wealthy_htm", 100, 1))
+    body = [row(r"$%s \times %d$" % (k.split("x")[0], sum(map(int, k.split("x")[1:]))), *[f"{m * R[k][c]:.{d}f}" for c, m, d in cols]) for k in ks]
+    write("bands.tex", tabular("lcccccc", row(r"Grid ($a \times b$)", r"$A$ / annual GDP", r"$|b|, a \le \$1{,}000$", r"$|b| \le \$1{,}000$", r"$b < -\$1{,}000$",
+                                                "$b=0$, $a=0$", "$b=0$, $a>0$"), body), "output/twoasset/kmv_fd.json (hank_step2/kmv_fd.py); shares in %")
+
+
 def fig_irf():
     """IRF to KMV's shock: small multiples, one line per economy (dataviz palette slots 1-3)."""
     runs = [(k, lab, c, ls) for k, lab, c, ls in (("S0", "KMV chain (S0)", "#7a7a75", "--"), ("S1", "United States (S1)", "#2a78d6", "-"),
@@ -253,5 +262,5 @@ def fig_irf():
 
 
 if __name__ == "__main__":
-    for t in (t_params, t_fit, t_chains, t_calibration, t_earnings, t_divisor, t_headline, t_decomposition, fig_irf):
+    for t in (t_params, t_fit, t_chains, t_calibration, t_earnings, t_divisor, t_bands, t_headline, t_decomposition, fig_irf):
         t()
