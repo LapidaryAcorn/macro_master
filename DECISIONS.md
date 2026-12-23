@@ -6175,7 +6175,7 @@ Replica of KMV's solver at their published parameters (`kmv_fd.py`); shares in
 - **Targets of stage 4 = the 160 × 100 row** (`kmv_fd_dense.json`), as decided
   in §36.6. A 320 × 100 run failed (singular matrix in the implicit step), so
   this is the densest grid available.
-- The liquid bands move by at most 2.5 pp over all grids. The joint band falls
+- The two liquid bands stay within 2.5 pp of their values on KMV's grid. The joint band falls
   from 20.3 to 14.8, and the mass at a = 0, b = 0 goes from 10% to zero.
 - **Limit:** KMV's parameters are held fixed, so A rises from 2.92 to 4.83 on
   the dense grid, while our calibration still targets A = 2.92. The joint band is
