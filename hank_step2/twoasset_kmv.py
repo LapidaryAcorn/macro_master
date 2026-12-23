@@ -305,6 +305,26 @@ class HetBlockDeath2D(HetBlock):
         D, _ = distribution(q, ss['a'], ss['b'], None, rtol=1e-12)
         return self.make_endog_law_of_motion(ss).forward(D), D
 
+    def _jacobian(self, ss, inputs, outputs, T, h=1E-4, twosided=False):
+        """as in HetBlock, but the expectation vectors are built one output at a time:
+        with 135 x 51 x 80 states and T = 300 each set takes 1.3 GB"""
+        from sequence_jacobian.blocks.support.law_of_motion import CombinedTransition
+        from sequence_jacobian.classes import JacobianDict
+        ss = self.extract_ss_dict(ss)
+        outputs = self.M_outputs.inv @ outputs
+        exog, endog = self.make_exog_law_of_motion(ss), self.make_endog_law_of_motion(ss)
+        dback, dhin, dhout = self.jac_backward_prelim(ss, h, exog, twosided)
+        law = CombinedTransition([exog, endog]).forward_shockable(ss['Dbeg'])
+        by_out = {k: exog.expectation_shockable(ss[k]) for k in outputs | self.backward}
+        Y, D = {}, {}
+        for i in inputs:
+            Y[i], D[i] = self.backward_fakenews(i, outputs, T, dback, dhin, dhout, law, by_out)
+        J = {}
+        for o in outputs:
+            E = self.expectation_vectors(ss[o], T - 1, law)
+            J[o.upper()] = {i: HetBlock.J_from_F(HetBlock.build_F(Y[i][o], D[i], E)) for i in inputs}
+        return JacobianDict(J, name=self.name, T=T)
+
     def make_endog_law_of_motion(self, d, monotonic=False):
         L = lottery_2d(d['b'], d['a'], d['b_grid'], d['a_grid'], False)
         ib0 = int(np.flatnonzero(d['b_grid'] == 0.0)[0])
@@ -355,6 +375,14 @@ def load_kmv_chain():
     P = expm(np.loadtxt(os.path.join(d, "ymarkov_combined.txt")))
     P /= P.sum(1, keepdims=True)
     return finish_chain(P, np.exp(np.loadtxt(os.path.join(d, "ygrid_combined.txt"))))
+
+
+def load_chain(name):
+    """'kmv' or a directory written by scripts/qchain_export.py"""
+    if name == 'kmv':
+        return load_kmv_chain()
+    P = np.loadtxt(os.path.join(name, 'combined_P.txt'))
+    return finish_chain(P / P.sum(1, keepdims=True), np.loadtxt(os.path.join(name, 'combined_grid.txt')).ravel())
 
 
 def finish_chain(P, e):
@@ -545,6 +573,17 @@ def ge_steady(A_target=2.92 * 4, Bg=0.26 * 4, alpha=0.33, eps=10.0, delta=0.07 /
                 delta=delta, omega=omega, eps_d=eps, mup=eps / (eps - 1))
 
 
+def ge_given_policy(ge, K, N, rb):
+    """S2: firm side and government budget with technology Z, bonds Bg, spending G and
+    tau of another economy `ge` kept fixed; K, N, rb are the unknowns"""
+    a, d, om, mc, tau = (ge[k] for k in ('alpha', 'delta', 'omega', 'mc', 'tau'))
+    Y = ge['Z'] * K ** a * N ** (1 - a)
+    ra, w, prof = a * mc * Y / K - d, mc * (1 - a) * Y / N, (1 - mc) * Y
+    Pl = (1 - om) * prof
+    return {**ge, 'Y': Y, 'N': N, 'K': K, 'q': om * prof / ra, 'ra': ra, 'rb': rb, 'w': w, 'Pi_liq': Pl, 'Prof': prof,
+            'T': tau * (w * N + Pl) - ge['G'] - rb * ge['Bg']}
+
+
 def kappa1_pinned(k0, k2):
     """KMV, SetParameters.f90: withdrawing the whole stock costs the whole stock"""
     return ((1 - k0) * (1 + k2)) ** (-1 / k2)
@@ -552,7 +591,7 @@ def kappa1_pinned(k0, k2):
 
 def hh_params(ge, chain, x, nneg=10, npos=40, na=40, eis=1.0, zeta_d=ZETA, wedge=None):
     """x = dict(beta, kappa0, kappa2, wedge[, kappa1, vchi]); vchi => individual labour supply"""
-    P, e, pi = chain
+    P, e, pi = chain                                 # e has mean 1 in every economy
     bg, ag = make_grids(-16_500 * USD, nneg, npos, na)
     k1 = x.get('kappa1') or kappa1_pinned(x['kappa0'], x['kappa2'])
     return dict(Pi=P, e_grid=e, pi_e=pi, b_grid=bg, a_grid=ag, eis=eis, zeta_d=zeta_d, beta=x['beta'],
@@ -644,7 +683,12 @@ def make_model(labour_mode='ind', seed=None):
                          labour_market if labour_mode == 'ind' else union, clearing], name="two-asset HANK, KMV")
 
 
-def model_ss(model, ge, p, s, kappaw=0.1, phi=1.25, kappap=0.1, frisch=1.0, muw=1.1):
+def union_vphi(ge, s, muw=1.1):
+    """labour disutility for which the union supplies N = 1 (S2 keeps the value of S1)"""
+    return (1 - ge['tau']) * ge['w'] * s['UCE'] / muw
+
+
+def model_ss(model, ge, p, s, kappaw=0.1, phi=1.25, kappap=0.1, frisch=1.0, muw=1.1, vphi=None):
     """full steady state through sequence_jacobian, started from the converged s"""
     cal = {**{k: ge[k] for k in ('Y', 'w', 'K', 'Z', 'alpha', 'delta', 'mup', 'omega', 'tau', 'G', 'Bg')},
            **{k: p[k] for k in ('Pi', 'e_grid', 'b_grid', 'a_grid', 'eis', 'zeta_d', 'beta', 'kappa0',
@@ -654,5 +698,5 @@ def model_ss(model, ge, p, s, kappaw=0.1, phi=1.25, kappap=0.1, frisch=1.0, muw=
     if p.get('vchi'):
         cal['vchi'] = p['vchi']
     else:
-        cal.update(kappaw=kappaw, muw=muw, frisch=frisch, vphi=(1 - ge['tau']) * ge['w'] * s['UCE'] / muw)
+        cal.update(kappaw=kappaw, muw=muw, frisch=frisch, vphi=vphi or union_vphi(ge, s, muw))
     return model.steady_state(cal)

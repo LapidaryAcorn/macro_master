@@ -6109,6 +6109,55 @@ Reading of these rules, also fixed now (mine, not the user's):
 - "A and C lead to different conclusions" = the verdicts differ, or some
   quantity crosses its threshold in both versions with opposite signs.
 
+### 37.3 Mechanism of the variance shortfall, confirmed (2026-12-23)
+
+`hank_step2/s4_hours.py`, `output/twoasset/hours_response.jsonl`. Version A, S0
+band parameters, 40 a-points (as in §36.8). Slopes are per log point of z₁ or z₂
+of the chain before the division; earnings slope = 1/1.85 + hours slope.
+
+| | KMV z₁ | KMV z₂ | Poland (c) z₁ | Poland (c) z₂ |
+|---|---|---|---|---|
+| hours, same quarter, given wealth | 0.45 | 0.19 | 0.45 | 0.19 |
+| hours, stationary cross-section (wealth adjusted) | 0.42 | 0.09 | 0.44 | 0.09 |
+| earnings, stationary cross-section | 0.96 | 0.63 | 0.98 | 0.63 |
+| quarterly autocorrelation of the component | 0.43 | 0.98 | 0.15 | 0.98 |
+
+Variance of quarterly log earnings, exact split:
+
+| | KMV chain | KMV model | Poland chain | Poland model |
+|---|---|---|---|---|
+| z₁ | 0.199 | 0.183 | 0.125 | 0.120 |
+| z₂ | 0.647 | 0.258 | 0.596 | 0.238 |
+| wealth (at given z₁, z₂) | – | 0.115 | – | 0.108 |
+| total | 0.846 | 0.555 | 0.721 | 0.466 |
+
+- **Confirmed.** Hours respond to the transitory component 4.6–4.8 times as
+  strongly as to the persistent one (cross-section). The division by 1.85 is
+  almost exactly undone for z₁ and is not undone for z₂.
+- **The whole shortfall comes from z₂:** the model keeps 40% of its variance
+  (0.63² = 0.40) in both economies, and 92–96% of the variance of z₁.
+- **Correction to §36.8:** transitory shocks are not amplified beyond the chain.
+  The slope of earnings is 0.96–0.99, not "up to 2": that figure was before the
+  division, with consumption unchanged.
+- The slopes of Poland and KMV are the same to 0.02, so the distortion is the
+  same function of z₁ and z₂ in both.
+
+### 37.4 How stage 4 is computed (fixed before the results)
+
+- `s3_calibrate.py --chain --targets`, then `s4_run.py own` (S0, S1, S3) and
+  `s4_run.py swap` (S2).
+- **S2 in general equilibrium:** ρ, κ₀, κ₁, κ₂, wedge, disutility of labour, Z,
+  Bg, G and τ are those of S1. K, N and r_b clear the markets; T follows from the
+  government budget. In C, N follows from the union's condition with S1's
+  disutility.
+- **S2 in partial equilibrium:** S1's steady-state prices and S1's price paths
+  after the shock.
+- **USA estimate** (`scripts/usa_chain.py`): the start with the best OOS f among
+  those with every parameter between 1.05 × the lower and 0.95 × the upper
+  bound. A better start near a bound is recorded separately. Applied to
+  Poland's four starts, the rule gives (c) as the baseline and flags (d), as
+  decided in §35.
+
 ---
 
 ## Open decisions (not yet settled)

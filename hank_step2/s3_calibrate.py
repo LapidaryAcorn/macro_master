@@ -41,13 +41,17 @@ def main():
     ap.add_argument('--labour', default='ind', choices=['ind', 'union'])
     ap.add_argument('--na', type=int, default=40); ap.add_argument('--start', type=float, nargs='+'); ap.add_argument('--max-nfev', type=int, default=12)
     ap.add_argument('--robust', action='store_true')
+    ap.add_argument('--chain', default='kmv', help='kmv or a directory of output/qchain')
+    ap.add_argument('--targets', help='json with near_b0_a0, near_b0, b_lt_m1000 (stage 4: kmv_fd_dense.json)')
     a = ap.parse_args()
     if a.robust:
         TARGET = ROBUST
+    if a.targets:
+        d = json.load(open(a.targets)); TARGET = {**ROBUST, **{k: d[k] for k in ('near_b0_a0', 'near_b0', 'b_lt_m1000')}}
     ind = a.labour == 'ind'
     NAMES = ['rho', 'kappa0', 'kappa2', 'wedge'] + ['kappa1'] * a.free_k1 + ['vchi'] * ind
     n = len(NAMES)
-    ge, chain = M.ge_steady(), M.load_kmv_chain()
+    ge, chain = M.ge_steady(), M.load_chain(a.chain)
     if ind:
         chain = M.shrink(chain)                       # KMV: log productivity / 1.85
     cache, warm = {}, [None]
@@ -77,7 +81,7 @@ def main():
     lo, hi = (np.log([ALL[k][i] for k in NAMES]) for i in (1, 2))
     r = least_squares(f, x0, bounds=(lo, hi), diff_step=0.02, max_nfev=a.max_nfev, xtol=1e-4, ftol=1e-4)
     v = np.exp(r.x); f(r.x)
-    json.dump(dict(na=a.na, labour=a.labour, names=NAMES, v=list(map(float, v)), x=as_x(NAMES, v), stats=cache[tuple(np.round(v, 12))],
+    json.dump(dict(na=a.na, chain=a.chain, labour=a.labour, names=NAMES, v=list(map(float, v)), x=as_x(NAMES, v), stats=cache[tuple(np.round(v, 12))],
                    target=TARGET, resid=list(map(float, r.fun)), status=int(r.status), message=r.message,
                    nfev=len(cache)), open(a.out + '.json', 'w'), indent=1)
     print('DONE', v, r.fun, r.message)

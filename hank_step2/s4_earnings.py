@@ -7,7 +7,7 @@ Households start from the stationary distribution; survivors only, as in the cha
   python hank_step2/s4_earnings.py --chain kmv|output/qchain/chain_c_n9 --x output/twoasset/val_robust.json [--na 40] [--adj 1.85]
 Appends to output/twoasset/earnings_check.jsonl
 """
-import argparse, json, os, sys, time
+import argparse, json, os, pickle, sys, time
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import twoasset_kmv as M
@@ -17,11 +17,22 @@ from numba import set_num_threads
 set_num_threads(1)
 
 
-def load(name):
-    if name == 'kmv':
-        return M.load_kmv_chain()
-    P = np.loadtxt(os.path.join(name, 'combined_P.txt'))
-    return M.finish_chain(P / P.sum(1, keepdims=True), np.loadtxt(os.path.join(name, 'combined_grid.txt')).ravel())
+def economy(a):
+    """chain before the division and the steady state: --ss file of s4_run.py, or solved here at --x"""
+    P, e, pi = M.load_chain(a.chain)
+    if a.ss:
+        _, p, s, x = pickle.load(open(a.ss, 'rb'))
+        assert np.allclose(p['e_grid'], M.finish_chain(P, e ** (1 / a.adj))[1])
+        a.na = len(p['a_grid']); a.x = a.ss
+        return P, e, pi, p, s
+    x = json.load(open(a.x))['x']
+    p = M.hh_params(M.ge_steady(), M.finish_chain(P, e ** (1 / a.adj)), x, na=a.na); s = None
+    for _ in range(6):                                              # vchi so that N = 1
+        s = M.steady(p, s, tol=1e-5)
+        if abs(s['NE'] - 1) < 2e-3:
+            break
+        p['vchi'] *= s['NE'] ** 2
+    return P, e, pi, p, s
 
 
 def pick(rng, i, w):
@@ -46,17 +57,10 @@ def simulate(p, s, e_raw, n=200_000, years=5, seed=11):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--chain', required=True); ap.add_argument('--x', required=True)
+    ap.add_argument('--chain', required=True); ap.add_argument('--x'); ap.add_argument('--ss')
     ap.add_argument('--na', type=int, default=40); ap.add_argument('--adj', type=float, default=1.85)
     a = ap.parse_args(); t = time.time()
-    x = json.load(open(a.x))['x']; ge = M.ge_steady(); P, e, pi = load(a.chain)
-    p = M.hh_params(ge, M.finish_chain(P, e ** (1 / a.adj)), x, na=a.na)
-    s = None
-    for _ in range(6):                                              # vchi so that N = 1
-        s = M.steady(p, s, tol=1e-5)
-        if abs(s['NE'] - 1) < 2e-3:
-            break
-        x = {**x, 'vchi': x['vchi'] * s['NE'] ** 2}; p['vchi'] = x['vchi']
+    P, e, pi, p, s = economy(a)
     raw, ern, hrs = simulate(p, s, e)
     # the same without simulation: quarterly cross-section straight from the distribution
     le = 2 * np.log(p['e_grid'])[:, None, None] - np.log(s['c']); lr = np.log(e)[:, None, None] * np.ones_like(le)
@@ -75,4 +79,5 @@ def main():
     print('  var log hours', r['var_log_hours'], 'corr', r['corr_hours_raw'], flush=True)
 
 
-main()
+if __name__ == '__main__':
+    main()

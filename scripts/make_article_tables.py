@@ -6,7 +6,7 @@ figures are constants below, with the table of the paper they come from.
 
 Sources
   Poland (c)   output/beta1_chains/report.json ["c"]      targets/pol_grid_v4.json
-  USA          output/usa_exact/report.json                kmv_method.KMV_TARGETS
+  USA          output/usa_exact/chosen.json                kmv_method.KMV_TARGETS
   S0 ... S3    output/twoasset/S<k>.json, S<k>_irf.npz     (hank_step2/s3_irf.py)
   replica      output/twoasset/kmv_fd_dense.json           (hank_step2/kmv_fd.py)
 
@@ -51,7 +51,7 @@ def write(name, lines, sources):
 
 
 PL = load(os.path.join(ROOT, "output", "beta1_chains", "report.json"))["c"]
-US = load(os.path.join(ROOT, "output", "usa_exact", "report.json"))
+US = load(os.path.join(ROOT, "output", "usa_exact", "chosen.json"))
 S = {k: load(os.path.join(TWO, k + ".json")) for k in ("S0", "S1", "S2", "S3")}
 
 
@@ -66,7 +66,7 @@ def get(x, *keys):
 def t_params():
     """Both half-lives: ln2/beta (the number KMV report, about 18 years for z2)
     ignores the resets; ln2/(beta+lambda) is the half-life of the reset process."""
-    ps = [PL["params_c"], get(US, "params"), KMV_PAPER]
+    ps = [PL["params_c"], get(US, "params_c"), KMV_PAPER]
     cell = lambda fun, d: [PH if p is None else f(fun(p), d) for p in ps]
     body = [row(PARAM_TEX[k], *cell(lambda p: p[k], 5 if k in ("lambda2", "beta2") else 3)) for k in PARAMS]
     body += [r"\midrule",
@@ -79,20 +79,20 @@ def t_params():
              row(r"Years between $z_1$ shocks", *cell(lambda p: derived(p)["between1"], 1)),
              row(r"Years between $z_2$ shocks", *cell(lambda p: derived(p)["between2"], 1))]
     write("params.tex", tabular("lccc", row("", "Poland", "United States", "KMV (2018), Table 4"), body),
-          "output/beta1_chains/report.json c; output/usa_exact/report.json; KMV parameters.txt (unrounded Table 4). "
+          "output/beta1_chains/report.json c; output/usa_exact/chosen.json; KMV parameters.txt (unrounded Table 4). "
           "Continuous-time rates per quarter; KMV's column is in the units of their Euler scheme")
 
 
 def t_fit():
     pt = load(os.path.join(ROOT, "targets", "pol_grid_v4.json"))
-    pm, um = PL["process_exact"]["moments"], get(US, "oos_moments")
+    pm, um = PL["process_exact"]["moments"], get(US, "process_exact", "moments")
     body = [row(MOMENT_LABEL[m], moment_fmt(m, pt[m]), moment_fmt(m, pm[m]), pct(pm[m] / pt[m] - 1),
                 moment_fmt(m, KMV_TARGETS[m]), moment_fmt(m, get(um, m)),
                 PH if um is None else pct(um[m] / KMV_TARGETS[m] - 1)) for m in MOMENTS]
     write("fit.tex", tabular("lcccccc", row("Moment", "Target", "Model", "Error", "Target", "Model", "Error"), body,
                              [r" & \multicolumn{3}{c}{Poland} & \multicolumn{3}{c}{United States} \\",
                               r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}"]),
-          "targets/pol_grid_v4.json, output/beta1_chains/report.json c process_exact; KMV_TARGETS, output/usa_exact/report.json")
+          "targets/pol_grid_v4.json, output/beta1_chains/report.json c process_exact; KMV_TARGETS, output/usa_exact/chosen.json")
 
 
 def t_calibration():
@@ -180,6 +180,50 @@ def t_decomposition():
     write("decomposition.tex", tabular("lcccc", HEAD, body), "KMV (2018) Table 7, column 1; output/twoasset/S0-S2.json (averages over year 1)")
 
 
+def jsonl(name):
+    f_ = os.path.join(TWO, name)
+    return [json.loads(x) for x in open(f_, encoding="utf-8")] if os.path.exists(f_) else []
+
+
+ECON = (("KMV", "kmv"), ("United States", "output/qchain/chain_usa_n9"), ("Poland", "output/qchain/chain_c_n9"))
+
+
+def last(name, chain, adj=1.85):
+    """newest record of a chain; those on a final steady state (S0-S2) come later in the file"""
+    r = [x for x in jsonl(name) if x["chain"] == chain and abs(x["adj"] - adj) < 1e-9]
+    return r[-1] if r else None
+
+
+def t_earnings():
+    """Version A: moments of model earnings next to the chain, the shortfall, and why."""
+    E = [last("earnings_check.jsonl", c) for _, c in ECON]; H = [last("hours_response.jsonl", c) for _, c in ECON]
+    body = []
+    for m in MOMENTS:
+        c = []
+        for r in E:
+            c += [PH] * 2 if r is None else [moment_fmt(m, r["raw"][m]), moment_fmt(m, r["earnings"][m])]
+        body.append(row(MOMENT_LABEL[m], *c))
+    two = lambda v: rf"\multicolumn{{2}}{{c}}{{{v}}}"
+    body += [r"\midrule", row(r"Shortfall of the level variance (\%)", *[two(PH if r is None else f"{100 * (1 - r['earnings']['var_log_earns'] / r['raw']['var_log_earns']):.0f}") for r in E]),
+             r"\midrule", r"\multicolumn{7}{l}{\emph{Response of log hours to one log point of earnings capacity}} \\"]
+    for lab, k in ((r"$z_1$, same quarter, given wealth", "hours_impact_z1"), (r"$z_2$, same quarter, given wealth", "hours_impact_z2"),
+                   (r"$z_1$, stationary cross-section", "hours_longrun_z1"), (r"$z_2$, stationary cross-section", "hours_longrun_z2")):
+        body.append(row(lab, *[two(PH if r is None else f"${r[k]:.2f}$") for r in H]))
+    write("earnings_model.tex", tabular("lcccccc", row("", *["Chain", "Model"] * 3), body,
+                                        [" & " + " & ".join(two(n) for n, _ in ECON) + r" \\", r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}"]),
+          "output/twoasset/earnings_check.jsonl, hours_response.jsonl (version A: log productivity / 1.85)")
+
+
+def t_divisor():
+    """Supplement: ratio model / chain for the divisors 1.85 and 1.5 (diagnostic B)."""
+    cols = [(n, c, d) for n, c in ECON for d in (1.85, 1.5)]
+    r = [last("earnings_check.jsonl", c, d) for _, c, d in cols]
+    body = [row(MOMENT_LABEL[m], *[PH if x is None else f"{x['earnings'][m] / x['raw'][m]:.2f}" for x in r]) for m in MOMENTS]
+    write("earnings_check.tex", tabular("lcccccc", row("Model / chain", *[f"{d}" for *_, d in cols]), body,
+                                        [" & " + " & ".join(rf"\multicolumn{{2}}{{c}}{{{n}}}" for n, _ in ECON) + r" \\"]),
+          "output/twoasset/earnings_check.jsonl; divisor 1.5 is a diagnostic, not used in the paper")
+
+
 def fig_irf():
     """IRF to KMV's shock: small multiples, one line per economy (dataviz palette slots 1-3)."""
     runs = [(k, lab, c, ls) for k, lab, c, ls in (("S0", "KMV chain (S0)", "#7a7a75", "--"), ("S1", "United States (S1)", "#2a78d6", "-"),
@@ -209,5 +253,5 @@ def fig_irf():
 
 
 if __name__ == "__main__":
-    for t in (t_params, t_fit, t_chains, t_calibration, t_headline, t_decomposition, fig_irf):
+    for t in (t_params, t_fit, t_chains, t_calibration, t_earnings, t_divisor, t_headline, t_decomposition, fig_irf):
         t()
