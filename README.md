@@ -81,7 +81,7 @@ scratch (~3 h; step 2 needs the external dependency above).
 ### Step 1 from the CLI
 
 ```bash
-# sanity check: simulate at KMV's published Table 3 parameters
+# sanity check: simulate at KMV's published Table 4 parameters
 python -m kmv_earnings.run validate
 
 # full estimation for all three validation countries (DE + TikTak, serious settings)
@@ -119,7 +119,7 @@ Component 1 is transitory (frequent, fast-decaying), component 2 persistent
 (rare, near-permanent). Six parameters, quarterly rates.
 
 **Three design details matter a lot** and were each verified by reproducing
-KMV's fitted moments at their published Table 3 estimates
+KMV's fitted moments at their published Table 4 estimates
 (`lambda=[0.080, 0.007]`, `beta=[0.761, 0.009]`, `sigma=[1.74, 1.53]`):
 
 1. **Jumps are additive**, not resets of the component.

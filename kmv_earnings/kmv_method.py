@@ -63,7 +63,7 @@ KMV_BOUNDS = {"lambda1": (0.01, 2.0), "beta1": (0.05, 1.0), "sigma1": (0.2, 2.0)
 KMV_GUESS = {"lambda1": 0.08, "beta1": 0.7, "sigma1": 1.6,
              "lambda2": 0.007, "beta2": 0.01, "sigma2": 1.6}
 
-# E/SetParameters.f90 l. 49-59 (Table 2 prints 11.6 for kurt d5)
+# E/SetParameters.f90 l. 49-59 (Table 3 prints 11.6 for kurt d5)
 KMV_TARGETS = {"var_log_earns": 0.70, "var_d1": 0.23, "var_d5": 0.46,
                "kurt_d1": 17.8, "kurt_d5": 11.55, "frac_d1_lt_10": 0.54,
                "frac_d1_lt_20": 0.71, "frac_d1_lt_50": 0.86}
@@ -76,7 +76,7 @@ KMV_PAPER_PARAMS = {"lambda1": 0.07987252454850691, "beta1": 0.761606393760105,
 KMV_RERUN_PARAMS = {"lambda1": 0.07988762707211912, "beta1": 0.754396874946948,
                     "sigma1": 1.73405631833937, "lambda2": 0.006528117159265131,
                     "beta2": 0.009205963050942997, "sigma2": 1.52730372411936}
-# Table 3 (rounded, quarterly)
+# Table 4 (rounded, quarterly)
 KMV_TABLE3 = {"lambda1": 0.080, "beta1": 0.761, "sigma1": 1.74,
               "lambda2": 0.007, "beta2": 0.009, "sigma2": 1.53}
 

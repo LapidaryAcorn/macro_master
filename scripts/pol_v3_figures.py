@@ -1,6 +1,6 @@
 """
 Sec 28 (D): the Polish v3 process against the GRID data and against KMV
-(Table 3 parameters, same simulator and design as ours: additive jumps,
+(Table 4 parameters, same simulator and design as ours: additive jumps,
 lifecycle panel -- Sec 29.5 for why KMV's own published process differs).
 
 Figures -> output/pol_v3/figures/:
@@ -102,8 +102,8 @@ def main():
     kmv = KMV_TABLE3_PARAMS
     sim = dict(n_workers=a.n_workers, n_years_keep=N_AGE, seed=2468)
     ly = {"Poland v3": simulate_log_annual_earnings(pl, **sim),
-          "KMV Table 3": simulate_log_annual_earnings(kmv, **sim)}
-    col = {"Poland v3": C_PL, "KMV Table 3": C_KMV}
+          "KMV Table 4": simulate_log_annual_earnings(kmv, **sim)}
+    col = {"Poland v3": C_PL, "KMV Table 4": C_KMV}
     dq = data_percentiles()
     var_d5_data = json.load(open("targets/pol_grid_v3.json"))["var_d5"]
     stats = {}
@@ -155,7 +155,7 @@ def main():
 
     # ---- variance by age (36-year panel, ages 25-60; shaded = outside GRID 25-55) ----
     fig, ax = plt.subplots(figsize=(6.4, 4.4))
-    for lab, p in (("Poland v3", pl), ("KMV Table 3", kmv)):
+    for lab, p in (("Poland v3", pl), ("KMV Table 4", kmv)):
         y36 = simulate_log_annual_earnings(p, n_workers=a.n_workers, n_years_keep=36, seed=2468)
         v = y36.var(axis=0)
         ax.plot(25 + np.arange(36), v, color=col[lab], lw=1.6, label=f"{lab} (mean 25-55: {v[:N_AGE].mean():.3f})")
@@ -171,7 +171,7 @@ def main():
     # ---- sample paths ----
     fig, ax = plt.subplots(2, 3, figsize=(15, 6.5), sharex=True)
     t = 25 + np.arange(31 * 4) / 4
-    for r, (lab, p) in enumerate((("Poland v3", pl), ("KMV Table 3", kmv))):
+    for r, (lab, p) in enumerate((("Poland v3", pl), ("KMV Table 4", kmv))):
         z = simulate_components(p, n=5, seed=11)
         for w in range(5):
             ax[r, 0].plot(t, z[:, w, 0], lw=0.8)
@@ -189,12 +189,12 @@ def main():
     # ---- impulse responses ----
     fig, ax = plt.subplots(1, 2, figsize=(12, 4.2))
     yrs = np.linspace(0, 40, 801)
-    for lab, p in (("Poland v3", pl), ("KMV Table 3", kmv)):
+    for lab, p in (("Poland v3", pl), ("KMV Table 4", kmv)):
         for j, axx in ((1, ax[0]), (2, ax[1])):
             b, s, lam = p[f"beta{j}"], p[f"sigma{j}"], p[f"lambda{j}"]
             axx.plot(yrs, s * np.exp(-b * 4 * yrs), color=col[lab], lw=1.6,
                      label=f"{lab}: sigma={s:.2f}, half-life {np.log(2)/b/4:.2g} yr")
-            if lab == "KMV Table 3":
+            if lab == "KMV Table 4":
                 axx.plot(yrs, s * np.exp(-(b + lam) * 4 * yrs), "--", color=col[lab], lw=1,
                          label="KMV, reset-jump reading (Sec 29.5): decay beta + lambda")
     ax[0].set_xlim(0, 2); ax[0].set_title("transitory component: E[z1(t)] after a +1 sd jump")
@@ -210,7 +210,7 @@ def main():
         chains["Poland v3 chain (5x15)"] = (np.loadtxt(os.path.join(a.chain, "income_process_zgrid.txt")),
                                             np.loadtxt(os.path.join(a.chain, "income_process_Q.txt")), True, C_PL)
     d = discretize_process(kmv, match_var_log=True, sim_kwargs=dict(n_workers=50_000, n_age_cols=N_AGE))
-    chains["KMV Table 3, our discretization (5x15)"] = (d["combined"]["zgrid"], d["combined"]["Q"], True, "#7f8c8d")
+    chains["KMV Table 4, our discretization (5x15)"] = (d["combined"]["zgrid"], d["combined"]["Q"], True, "#7f8c8d")
     chains["KMV published chain (3x11, annual-review)"] = (
         np.loadtxt(os.path.join(KMV_CHAIN, "ygrid_combined.txt")),
         np.loadtxt(os.path.join(KMV_CHAIN, "ymarkov_combined.txt")), True, C_KMV)

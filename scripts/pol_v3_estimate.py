@@ -5,7 +5,7 @@ Same pipeline as close_step1.py (Sec 9/24), with v3 changes:
   * targets/pol_grid_v3.json (or pol_grid_v3_end.json with --version v3_end);
   * model moments on ages 25-55 only: n_age_cols=31 (Sec 26, A.2);
   * DE from several seeds (maxiter 200, popsize 15, NM polish 800), each
-    warm-started at KMV Table 3 like close_step1.py; TikTak n_sobol=4096,
+    warm-started at KMV Table 4 like close_step1.py; TikTak n_sobol=4096,
     n_local=30, same warm start;
   * every start scored out of sample (100k workers, seed 987654, ages 25-55);
     canonical = lowest OOS f.

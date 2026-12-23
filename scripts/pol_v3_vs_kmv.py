@@ -9,7 +9,7 @@ E. Table: parameters; economic quantities (half-lives, years between shocks,
    the annual chain P^4 (probability of staying in the same state, expected
    stay in the top / bottom decile of e, annual autocorrelation of log e);
    ergodic var(log e).
-   Chains: Poland v3 (output/pol_v3, 5x15), KMV Table 3 re-discretized by us
+   Chains: Poland v3 (output/pol_v3, 5x15), KMV Table 4 re-discretized by us
    (5x15), and KMV's published chain (annual-review/inputs/kmv_process, 3x11).
 
 F. Poland v3 chains at 3x11, 3x15, 5x11, 5x15: chain vs continuous moments
@@ -128,7 +128,7 @@ def cmd_table(a):
     pl = json.load(open(a.params))
     kmv = KMV_TABLE3_PARAMS
     rows = {}
-    for lab, p in (("Poland v3", pl), ("KMV Table 3", kmv)):
+    for lab, p in (("Poland v3", pl), ("KMV Table 4", kmv)):
         rows[lab] = {"params": p, "econ": econ(p),
                      "cont_moments_25_55": model_moments(p, n_workers=100_000, n_years_keep=36,
                                                          n_age_cols=N_AGE, seed=987654),
@@ -143,7 +143,7 @@ def cmd_table(a):
     zk, Qk = chain_from_files(os.path.join(KMV_CHAIN, "ygrid_combined.txt"),
                               os.path.join(KMV_CHAIN, "ymarkov_combined.txt"))
     chains = {"Poland v3 chain (5x15)": (d_pl, zg, Q),
-              "KMV Table 3, our chain (5x15)": (d_kmv, d_kmv["combined"]["zgrid"], d_kmv["combined"]["Q"]),
+              "KMV Table 4, our chain (5x15)": (d_kmv, d_kmv["combined"]["zgrid"], d_kmv["combined"]["Q"]),
               "KMV published chain (3x11)": (None, zk, Qk)}
     for lab, (d, z_, Q_) in chains.items():
         rows[lab] = {"chain_props": chain_props(z_, Q_),
@@ -152,17 +152,17 @@ def cmd_table(a):
 
     def line(name, vals, fmt="{:.4g}"):
         return f"| {name} | " + " | ".join(fmt.format(v) if isinstance(v, (int, float, np.floating)) else str(v) for v in vals) + " |"
-    L = ["| | Poland v3 | KMV Table 3 |", "|---|---|---|"]
+    L = ["| | Poland v3 | KMV Table 4 |", "|---|---|---|"]
     for k in ("lambda1", "beta1", "sigma1", "lambda2", "beta2", "sigma2"):
         L.append(line(k, [rows["Poland v3"]["params"][k], kmv[k]]))
     for k in rows["Poland v3"]["econ"]:
-        L.append(line(k, [rows["Poland v3"]["econ"][k], rows["KMV Table 3"]["econ"][k]]))
+        L.append(line(k, [rows["Poland v3"]["econ"][k], rows["KMV Table 4"]["econ"][k]]))
     for k in MOMENT_ORDER:
         L.append(line(f"continuous {k} (25-55)", [rows["Poland v3"]["cont_moments_25_55"][k],
-                                                 rows["KMV Table 3"]["cont_moments_25_55"][k]]))
+                                                 rows["KMV Table 4"]["cont_moments_25_55"][k]]))
     for k in MOMENT_ORDER:
         L.append(line(f"continuous {k} (25-60)", [rows["Poland v3"]["cont_moments_25_60"][k],
-                                                 rows["KMV Table 3"]["cont_moments_25_60"][k]]))
+                                                 rows["KMV Table 4"]["cont_moments_25_60"][k]]))
     L += ["", "| chain | " + " | ".join(chains) + " |", "|---|" + "---|" * len(chains)]
     for k in rows["Poland v3 chain (5x15)"]["chain_props"]:
         L.append(line(k, [rows[c]["chain_props"][k] for c in chains]))

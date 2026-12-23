@@ -12,9 +12,9 @@ including the synthetic "data" moments in the recovery exercise.
             var2 (1.0 = control point at the optimum), other five
             re-estimated, warm start at the canonical estimate (as Sec 23).
   recovery  true process = canonical v3; synthetic panels with seeds
-            {101, 202} x sizes {50k, 300k}; re-estimate from KMV Table 3.
+            {101, 202} x sizes {50k, 300k}; re-estimate from KMV Table 4.
   nested    V1 single component, V2 deterministic arrival, V3 beta2 = 0;
-            warm start KMV Table 3 (as nested_specs.py).
+            warm start KMV Table 4 (as nested_specs.py).
 
 Each item is written to its own json as soon as it finishes; existing files
 are skipped (restartable).

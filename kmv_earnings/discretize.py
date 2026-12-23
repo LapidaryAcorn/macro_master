@@ -1,6 +1,6 @@
 """
 Discretization of the estimated jump-drift process into a finite-state Markov
-chain (the "Model Discretized" column of KMV Table 2), plus export of the chain
+chain (the "Model Discretized" column of KMV Table 3), plus export of the chain
 for downstream models (KMV HANK codes / Auclert et al. sequence-space toolkit).
 
 Scheme, per component j:

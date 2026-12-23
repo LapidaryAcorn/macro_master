@@ -1,6 +1,6 @@
 """
 Simulation of the KMV (2018, AER) earnings process and computation of the
-8 target moments from Table 2 ("Earnings Process Estimation Fit").
+8 target moments from Table 3 ("Earnings Process Estimation Fit").
 
 Model (KMV eq. 30-31), quarterly units:
     log earnings  z_it = z1_it + z2_it
@@ -18,7 +18,7 @@ Sample design (validated against KMV's fitted moments):
     aggregate the earnings FLOW exp(z) to annual earnings; all moments are
     computed on log annual earnings.
 
-At KMV's Table 3 estimates this reproduces their model column closely:
+At KMV's Table 4 estimates this reproduces their model column closely:
 sim: 0.69 0.23 0.50 14.6 10.8 0.55 0.66 0.84
 KMV: 0.70 0.23 0.46 16.5 12.1 0.56 0.67 0.85
 (residual kurtosis gap likely reflects sample details of GKOS, e.g. the
@@ -47,13 +47,13 @@ MOMENT_LABELS = {
 
 PARAM_ORDER = ["lambda1", "beta1", "sigma1", "lambda2", "beta2", "sigma2"]
 
-# KMV (2018) Table 3, quarterly rates (verified against the published paper).
+# KMV (2018) Table 4, quarterly rates (verified against the published paper).
 KMV_TABLE3_PARAMS = {
     "lambda1": 0.080, "beta1": 0.761, "sigma1": 1.74,
     "lambda2": 0.007, "beta2": 0.009, "sigma2": 1.53,
 }
 
-# KMV Table 2, "Data" column (US, SSA via Guvenen-Karahan-Ozkan-Song).
+# KMV Table 3, "Data" column (US, SSA via Guvenen-Karahan-Ozkan-Song).
 KMV_US_DATA_TARGETS = {
     "var_log_earns": 0.70, "var_d1": 0.23, "var_d5": 0.46,
     "kurt_d1": 17.8, "kurt_d5": 11.6,

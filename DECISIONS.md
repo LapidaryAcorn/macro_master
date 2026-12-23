@@ -122,12 +122,12 @@ rather than replacing it (`z_j → ε`).
 **Why.** This is KMV's specification (eq. 30–31): `dz_j = -β_j z_j dt + ε_j dN_j`.
 The `dN_j` term is additive by construction.
 
-**Verification.** Tested both variants at KMV's published Table 3 parameters.
+**Verification.** Tested both variants at KMV's published Table 4 parameters.
 Only the additive version reproduces their reported model moments; the reset
 version misses badly (e.g. var(Δ1y) ≈ 0.40 against a target of 0.23).
 
 **Erratum (2026-11-09, §29.7).** This verification does not hold. With
-correct units every reset implementation gives var Δ1 ≈ 0.23 at Table 3
+correct units every reset implementation gives var Δ1 ≈ 0.23 at Table 4
 parameters. The 0.40 is reproduced only with rates 4× too fast, most likely
 a units slip in the original check (not kept). The jump type matters for the
 level and Δ5 through the sampling design (lifecycle vs ergodic), not for
@@ -535,13 +535,13 @@ quarterly Markov chain to a quarterly model when part of the income process
 lives at a higher frequency.
 
 **KMV do not have this problem — checked, and it confirms the diagnosis.**
-Running the same discretization at KMV's own Table 3 parameters (`β₁ = 0.761`, a
+Running the same discretization at KMV's own Table 4 parameters (`β₁ = 0.761`, a
 transitory half-life near one quarter):
 
     var Δ1y at KMV params    continuous   discretized (analytic)   discretized (match_var_log)
                                0.228          0.199  (−13%)              0.216  (−5%)
 
-Both bracket KMV's published Table 2 discretized column (0.21 against data 0.23,
+Both bracket KMV's published Table 3 discretized column (0.21 against data 0.23,
 −9%). So the method itself is faithful — it reproduces KMV's own discretized
 moment. The ~30% gap for our countries is not a flaw in the method; it is a
 consequence of the parameter regime our data select. **This deserves an explicit
@@ -1813,7 +1813,7 @@ minimum anywhere in `[0.3, 2.5]`** — a qualitatively different shape from
 Poland's clean V with a well-defined floor at `0.509` (§23a). `var2=0.91`
 reproduces the canonical GER pipeline's own OOS fit (`f ≈ 0.035`,
 STEP2_LOG/§8b) almost exactly despite warm-starting from the free estimate
-rather than KMV Table 3 — a useful independent cross-check that this profile
+rather than KMV Table 4 — a useful independent cross-check that this profile
 script's methodology matches the main pipeline's.
 
 **Correction (2026-10-12): "no interior minimum" does not mean the curve is
@@ -2111,7 +2111,7 @@ v1 = `targets/pol_grid.json` (`var_log_earns` = `std_perm²`, 0.5078), outputs
 `output/pol/`, `output/pol_var2_*` (tag `notatka-promotor-v1`).
 v2 = `targets/pol_grid_v2.json` (`var_log_earns` = `std_loginc²`, 0.7216),
 outputs `output/pol_v2/`. Same pipeline (`close_step1.py`: DE + TikTak,
-50k workers, DE maxiter 100 / popsize 12, NM 400, warm start at KMV Table 3;
+50k workers, DE maxiter 100 / popsize 12, NM 400, warm start at KMV Table 4;
 OOS on 100k workers, seed 987654). Profile `pol_beta2_profile.py --version v2`,
 same budget, warm start at the v2 canonical.
 
@@ -2315,7 +2315,7 @@ files with `var_log_earns` replaced by `mean(std_loginc²)` over the sub-window
 0.5411, effectively 2002–2008), post 2009–2020 **0.6826** (v1: 0.4884). The
 other 7 moments are copied unchanged. Estimation is exactly as in §20
 (`pol_regime_split.py --version v2`: DE, 50k workers, maxiter 100 / popsize
-12, NM 400, start at KMV Table 3), with **no** `swap_death`. Added: OOS f on
+12, NM 400, start at KMV Table 4), with **no** `swap_death`. Added: OOS f on
 100k workers, seed 987654. Outputs: `output/pol_{pre,post}2009_v2/`,
 `output/pol_regime_split_v2.json`.
 
@@ -2370,7 +2370,7 @@ bound.
 
 `nested_specs.py --version v2 --countries POL`. Same design and budget as
 §22 (DE, 50k workers, maxiter 100 / popsize 12, NM 400, start at KMV
-Table 3; OOS 100k workers, seed 987654). Reference: the free v2 estimate
+Table 4; OOS 100k workers, seed 987654). Reference: the free v2 estimate
 (`output/pol_v2/params.json`). Outputs `output/nested_specs_v2/` (v1 in
 `output/nested_specs/` untouched).
 
@@ -2414,7 +2414,7 @@ components and Poisson arrival are necessary.
 the true process is the free v2 estimate (`output/pol_v2/params.json`),
 2 generating seeds (101, 202) × 2 synthetic panel sizes (50k, 300k).
 Re-estimation uses DE at the full budget, starting from the **neutral** KMV
-Table 3 values (not from the truth). Outputs `output/recovery_v2/` (v1 in
+Table 4 values (not from the truth). Outputs `output/recovery_v2/` (v1 in
 `output/recovery/` untouched).
 
 | rep (seed, panel) | β₂ reldiff v1 | β₂ reldiff **v2** | ergodic sd z₂ v1 (true 0.714) | ergodic sd z₂ **v2** (true 1.064) |
@@ -2576,9 +2576,9 @@ productivity equal to a random draw from its ergodic distribution". Footnote
 **`death.py` reproduces KMV exactly.** Their code was not checked
 separately; the text is unambiguous. KMV themselves live with the same gap:
 the process is estimated on a lifecycle panel from z = 0 (our `simulate.py`
-reproduces their Table 2 that way), and the HANK cross-section is ergodic.
+reproduces their Table 3 that way), and the HANK cross-section is ergodic.
 For KMV's own chain, ergodic var = 1.07 (STEP2_LOG S5; 1.15 after our
-re-discretization of Table 3) vs the target of 0.70.
+re-discretization of Table 4) vs the target of 0.70.
 
 **Computation** (`scripts/newborn_entry_variance.py` →
 `output/newborn_entry_variance.json`). Each country's exported chain (rebuilt
@@ -2594,7 +2594,7 @@ The figures are var(log e) of **quarterly** productivity in the cross-section:
 | FRA | 1.040 | 0.689 | 0.476 | 0.523 | 0.476 | 2.18 |
 | GER (pinned) | 1.044 | 0.735 | 0.525 | 0.579 | 0.645 | 1.62 |
 | USA (pinned) | 1.191 | 0.988 | 0.829 | 0.889 | 0.956 | 1.25 |
-| KMV Table 3 | 1.153 | 0.888 | 0.697 | 0.754 | 0.70 | 1.65 |
+| KMV Table 4 | 1.153 | 0.888 | 0.697 | 0.754 | 0.70 | 1.65 |
 
 The continuous closed form E_t[V(t)] = V_erg·2β/(ζ + 2β) per component gives
 1.000 for PL v2 (chain: 0.982), so the discretization does not distort this.
@@ -2687,7 +2687,7 @@ level and for 1- and 5-year changes (5-year changes therefore only pair ages
 25→30 … 50→55). The default `None` is **bit-for-bit unchanged**:
 `tests/test_age_window.py` compares against a verbatim copy of the old function.
 A separate check against the `HEAD` version of `simulate.py` gave identical
-dicts at KMV Table 3 and at the PL v2 estimate. The first k simulated years do
+dicts at KMV Table 4 and at the PL v2 estimate. The first k simulated years do
 not depend on how many years follow (same RNG calls in the same order), so
 `model_moments` simulates only 31 years when `n_age_cols=31`. The test confirms
 that the moments equal the 36-year panel sliced to 31 columns exactly (≈14% less
@@ -2782,7 +2782,7 @@ Script `scripts/pol_v3_estimate.py`. Setup:
 - estimation panel: 50k workers, ages 25–55 (`n_age_cols=31`), CRN;
 - DE: 5 seeds (7, 101, 202, 303, 404), maxiter 200, popsize 15, NM polish 800;
 - TikTak: n_sobol 4096, n_local 30;
-- warm start at KMV Table 3;
+- warm start at KMV Table 4;
 - every start re-evaluated out of sample on a 100k panel (seed 987654).
 
 The canonical estimate is the start with the lowest OOS f. Per-start results
@@ -2874,7 +2874,7 @@ formula value (1.386 vs 1.260 for z₂ in v3, §8c).
   S1 HANK baseline): var(log e) **0.846** (sd 0.92), persistent component
   **0.647**.
   - Earlier text used 0.91, our additive formula applied to KMV's parameters,
-    and 0.655, the reset formula at the rounded Table 3 parameters. Both are
+    and 0.655, the reset formula at the rounded Table 4 parameters. Both are
     superseded.
   - Against the chain, Poland v3 is 1.51 vs 0.85 in total and 1.39 vs 0.65 for
     the persistent component.
@@ -3024,7 +3024,7 @@ step 2.
 **Recovery.**
 - Design: "true" parameters = canonical v3. The targets are the model moments
   on a panel with a different seed (101 or 202) and size (50k or 300k).
-  Re-estimation starts from **KMV Table 3**, i.e. far from the truth.
+  Re-estimation starts from **KMV Table 4**, i.e. far from the truth.
 
 | rep | λ₁ | β₁ | σ₁ | λ₂ | β₂ | σ₂ | ergodic sd z₂ (true 1.122) | f |
 |---|---|---|---|---|---|---|---|---|
@@ -3238,7 +3238,7 @@ measured". Two further assumptions:
 ## 28. Poland v3 vs KMV: figures, process table, grid size (D, E, F; 2026-11-08)
 
 The Poland side uses the canonical v3 estimate (§26.5) and the KMV side the
-Table 3 parameters. Continuous-process statistics are simulated with the same
+Table 4 parameters. Continuous-process statistics are simulated with the same
 code and design as the estimation: additive jumps, a lifecycle panel from
 z = 0, ages 25–55. "KMV published chain" is
 `annual-review/inputs/kmv_process` (3 × 11, the chain step 2 uses). Under §29.5
@@ -3260,7 +3260,7 @@ Scripts and files:
 | `var_by_age.png` | var(log y) by age, 25–60 (56–60 shaded: outside the v3 window) | Poland and KMV coincide up to age ≈ 38; then Poland keeps rising, to 1.05 at 55 vs KMV 0.92. Mean over 25–55: 0.691 vs 0.661 |
 | `sample_paths.png` | quarterly z₁, z₂, z₁ + z₂ for 6 workers | Poland's z₁ is a sequence of very short spikes. z₂ moves in rare jumps with slow drift |
 | `impulse_response.png` | E[z(t)] after a +1 sd jump, both components | see below |
-| `ergodic_chain.png` | ergodic distribution of log e on the chains | Poland 5×15 has var 1.51; KMV at Table 3 on our 5×15, 1.16; KMV published 3×11, 0.85 |
+| `ergodic_chain.png` | ergodic distribution of log e on the chains | Poland 5×15 has var 1.51; KMV at Table 4 on our 5×15, 1.16; KMV published 3×11, 0.85 |
 
 The tail panel was first drawn as P(|Δ| > x) against GRID's one-sided
 percentiles, which overstates the model tail by about 2×. It was redrawn
@@ -3314,7 +3314,7 @@ Script `scripts/pol_v3_vs_kmv.py table`. Output in
 
 **Parameters and economic quantities**
 
-| | Poland v3 | KMV Table 3 |
+| | Poland v3 | KMV Table 4 |
 |---|---|---|
 | λ₁ / β₁ / σ₁ | 0.162 / 2.80 / 2.00 | 0.080 / 0.761 / 1.74 |
 | λ₂ / β₂ / σ₂ | 0.0100 / 0.00567 / 1.19 | 0.007 / 0.009 / 1.53 |
@@ -3345,7 +3345,7 @@ The specification-consistent Poland number, re-estimated under resets, is in
 **Continuous-process moments** (simulated, 100k workers, ages 25–55; in brackets
 25–60)
 
-| moment | Poland v3 | KMV Table 3 | PL target v3 |
+| moment | Poland v3 | KMV Table 4 | PL target v3 |
 |---|---|---|---|
 | var log earns | 0.691 (0.746) | 0.650 (0.689) | 0.691 |
 | var Δ1 | 0.262 | 0.227 | 0.260 |
@@ -3553,10 +3553,10 @@ drawn" wording. Two independent checks agree with the published text:
    not on a lifecycle panel. Its "5-year" change is `log(y_4/y_0)`, i.e. a
    4-year gap (probably a bug in the port, or in the original).
 
-**Does the reset + ergodic design reproduce KMV's Table 2?** Simulated at Table 3
+**Does the reset + ergodic design reproduce KMV's Table 3?** Simulated at Table 4
 parameters (400k workers):
 
-| moment | KMV Table 2, model | ours: additive + lifecycle 36 yrs (§1–2) | port: reset + ergodic, 4-yr "Δ5" | reset + ergodic, true 5-yr Δ5 |
+| moment | KMV Table 3, model | ours: additive + lifecycle 36 yrs (§1–2) | port: reset + ergodic, 4-yr "Δ5" | reset + ergodic, true 5-yr Δ5 |
 |---|---|---|---|---|
 | var log earns | 0.70 | 0.693 | 0.750 | 0.750 |
 | var Δ1 | 0.23 | 0.229 | 0.234 | 0.234 |
@@ -3567,7 +3567,7 @@ parameters (400k workers):
 | frac < 20% | 0.67 | 0.659 | 0.663 | 0.663 |
 | frac < 50% | 0.85 | 0.839 | 0.845 | 0.845 |
 
-- **Both designs reproduce Table 2 about equally well overall.** Ours is
+- **Both designs reproduce Table 3 about equally well overall.** Ours is
   better on the level and var Δ5. Reset + ergodic is clearly better on both
   kurtoses, which is exactly the "residual kurtosis gap" the `simulate.py`
   docstring attributes to GKOS sample details.
@@ -3575,13 +3575,13 @@ parameters (400k workers):
   var Δ1 ≈ 0.40) does not hold for the reset + ergodic design**. It was
   presumably run as reset + lifecycle, or with a different reset
   implementation. That test is not in the repo and cannot be re-checked.
-- Our design is internally consistent and reproduces Table 2. **But it is the
+- Our design is internally consistent and reproduces Table 3. **But it is the
   2016 WP's process, not the published one.** The published process, KMV's own
   chain and the port all use resets.
 
 **A third check: the ergodic variance of KMV's chain.** The published 33-state
 chain has ergodic var(log e) = **0.846** (`hank_step2/results/baseline.json`).
-At Table 3 parameters the reset process implies λσ²/(λ + 2β) summed over the
+At Table 4 parameters the reset process implies λσ²/(λ + 2β) summed over the
 two components = 0.151 + 0.655 = **0.81**; the additive process implies
 **1.07**. STEP2_LOG §S5 read the 0.85 as "a specific 33-state discretization,
 not KMV's target" and took 1.07 as KMV's value. Under the published (reset)
@@ -3702,18 +3702,18 @@ number with no data code behind it. That conclusion stands.
   baseline.
 
 **The contradiction with §1, resolved.** §1 (project start) found that
-"reset at Table 3 parameters gives var Δ1 ≈ 0.40 against 0.23" and chose
+"reset at Table 4 parameters gives var Δ1 ≈ 0.40 against 0.23" and chose
 additive jumps on that basis. The §1 test is not in the repository.
 
-All designs were re-run at Table 3 parameters (`scripts/reset_vs_sec1.py`,
+All designs were re-run at Table 4 parameters (`scripts/reset_vs_sec1.py`,
 200k workers, `output/pol_v3/kmv_method/reset_vs_sec1.json`):
 
 | design | var log | var Δ1 | var Δ5 | kurt Δ1 | kurt Δ5 | <10% | <20% | <50% |
 |---|---|---|---|---|---|---|---|---|
-| **KMV Table 2, model** | 0.70 | 0.23 | 0.46 | 16.5 | 12.1 | 0.56 | 0.67 | 0.85 |
+| **KMV Table 3, model** | 0.70 | 0.23 | 0.46 | 16.5 | 12.1 | 0.56 | 0.67 | 0.85 |
 | KMV code output (`moments.txt`, nsim 5000) | 0.696 | 0.229 | 0.464 | 16.53 | 12.06 | 0.557 | 0.673 | 0.851 |
 | **D: replica of KMV's code**, unrounded params | **0.702** | **0.227** | **0.463** | 15.67 | 13.02 | 0.556 | 0.666 | 0.847 |
-| E: replica, Table 3 rounded params | 0.754 | 0.233 | 0.486 | 15.72 | 12.90 | 0.554 | 0.663 | 0.844 |
+| E: replica, Table 4 rounded params | 0.754 | 0.233 | 0.486 | 15.72 | 12.90 | 0.554 | 0.663 | 0.844 |
 | **A: ours** (additive, lifecycle 36 yrs from 0, true Δ5) | 0.691 | 0.228 | 0.504 | 14.53 | 10.79 | 0.547 | 0.659 | 0.840 |
 | B: reset in our design (lifecycle from 0) | 0.573 | 0.227 | 0.520 | 15.70 | 11.75 | 0.551 | 0.661 | 0.842 |
 | C: reset, ergodic, true 5-yr Δ5 | 0.751 | 0.232 | 0.555 | 16.01 | 11.87 | 0.545 | 0.657 | 0.841 |
@@ -3749,7 +3749,7 @@ workers, run separately; < 20% and < 50% were not recorded.
   - Ours: weight 1 for every moment, DE/TikTak, 50k workers, CRN.
 
 **What explains §1's 0.40.**
-1. **No correct reset implementation gives 0.40.** At Table 3 parameters
+1. **No correct reset implementation gives 0.40.** At Table 4 parameters
    every reset variant gives var Δ1 = 0.227–0.233 (B, C, D, E), exactly like
    the additive one. var Δ1 is driven by the transitory component, whose
    one-year change is nearly the same under reset and additive jumps (it
@@ -3766,10 +3766,10 @@ workers, run separately; < 20% and < 50% were not recorded.
      last.
    - In KMV's ergodic design a reset gives 0.70, as it should, while the
      additive process gives 1.02, too high.
-   - Each specification reproduces Table 2 only in its own design: additive +
+   - Each specification reproduces Table 3 only in its own design: additive +
      lifecycle (A), or reset + ergodic + 4-yr gap (D).
    - §1 and §2 were decided one after the other, and their combination (A)
-     reproduces Table 2. But the reason §1 gave ("reset misses var Δ1") is
+     reproduces Table 3. But the reason §1 gave ("reset misses var Δ1") is
      wrong.
 4. **The replica reproduces KMV's own output at the unrounded parameters.**
    - The level and variances match to 0.001–0.006.
@@ -3778,9 +3778,9 @@ workers, run separately; < 20% and < 50% were not recorded.
      is 3.0 for kurt Δ1 and 0.96 for kurt Δ5, mean 16.5 and 13.0. KMV's
      reported kurtoses are therefore single noisy draws, and the weight 0.5
      partly offsets that noise.
-   - Rounding to Table 3 (λ₂ 0.00656 → 0.007, β₂ 0.00939 → 0.009) raises the
-     level from 0.70 to 0.75 (E vs D). Table 3's rounded numbers do not quite
-     reproduce Table 2 under KMV's own design. This also explains the 0.750 in
+   - Rounding to Table 4 (λ₂ 0.00656 → 0.007, β₂ 0.00939 → 0.009) raises the
+     level from 0.70 to 0.75 (E vs D). Table 4's rounded numbers do not quite
+     reproduce Table 3 under KMV's own design. This also explains the 0.750 in
      §29.5's table, which used the rounded parameters.
 
 **Corrections to §29.1–29.6 and §1.**
@@ -3915,8 +3915,8 @@ map to the model, cf. the 4-yr gap in §29.7).
 | published chain, persistent component z₂ (11 states) | **0.647** | reference for var₂ comparisons |
 | published chain, transitory component z₁ (3 states) | 0.199 | |
 | reset formula λσ²/(λ+2β), unrounded parameters: z₂ / z₁ | 0.603 / 0.150 | the continuous process behind the chain; the chain is +7% / +33% |
-| reset formula at rounded Table 3 parameters (z₂) | 0.655 | superseded (§29.5) |
-| additive formula at Table 3 parameters (z₂), `KMV_ERGODIC_VAR2` | 0.910 | superseded: our formula on their parameters, never in their model |
+| reset formula at rounded Table 4 parameters (z₂) | 0.655 | superseded (§29.5) |
+| additive formula at Table 4 parameters (z₂), `KMV_ERGODIC_VAR2` | 0.910 | superseded: our formula on their parameters, never in their model |
 | additive formula, total | 1.07 | superseded (STEP2_LOG, §25, the GER/USA pin) |
 
 **Places changed in this stage:** §26.5, §26.6, §26.7, §27, §28.2 and §30.
@@ -4124,7 +4124,7 @@ match the data (Poland: 25–55). New outputs go to `output/pol_v3_kmvmethod/`.
 | C3 | "5-year" change | year 5 − year 1 = **a 4-year gap** (`E/ComputeMoments.f90` l. 55–58) | a true 5-year gap, all pairs at ages 25–55, pooled (`simulate.py` l. 150) | **yes** |
 | C4 | kurtosis | standardized 4th central moment with 1/n, μ₄/μ₂² (`E/ComputeMoments.f90` l. 41–48, 56–63) | the same (`simulate.py` l. 152–154) | no |
 | C5 | fractions of small changes | share of \|Δ1\| strictly below 0.1 / 0.2 / 0.5, on the single year-1→2 change (`E/ComputeMoments.f90` l. 70–73) | the same thresholds and strict `<`, on all pooled Δ1 (`simulate.py` l. 162–164) | definition no; sample yes (C2) |
-| C6 | targets | hard-coded US numbers 0.7, 0.23, 17.8, 0.46, **11.55**, 0.54, 0.71, 0.86 (`E/SetParameters.f90` l. 49–59; Table 2 prints 11.6) | `targets/pol_grid_v3.json` | n/a |
+| C6 | targets | hard-coded US numbers 0.7, 0.23, 17.8, 0.46, **11.55**, 0.54, 0.71, 0.86 (`E/SetParameters.f90` l. 49–59; Table 3 prints 11.6) | `targets/pol_grid_v3.json` | n/a |
 
 **D. Objective**
 
@@ -4139,7 +4139,7 @@ match the data (Poland: 25–55). New outputs go to `output/pol_v3_kmvmethod/`.
 | # | element | KMV (file:line) | our v3 | differs? |
 |---|---|---|---|---|
 | E1 | algorithm | DFLS: NEWUOA-H, a derivative-free trust-region least-squares method (Zhang, Conn & Scheinberg) (`E/newuoa-h.f` l. 1–14; called at `E/Estimation.f90` l. 110) | differential evolution + bounded Nelder-Mead polish (`estimate.py` l. 158, 167), and TikTak (`kmv_earnings/tiktak.py`) | **yes** |
-| E2 | starting point | one start, `MakeGuess`: λ₁ 0.08, β₁ 0.7, σ₁ 1.6, λ₂ 0.007, β₂ 0.01, σ₂ 1.6 (`E/MakeGuess.f90` l. 9–19) | 5 DE seeds with KMV Table 3 injected into the population, + TikTak with 4096 Sobol points and the same warm start (`pol_v3_estimate.py` l. 63–64, 100, 106) | yes |
+| E2 | starting point | one start, `MakeGuess`: λ₁ 0.08, β₁ 0.7, σ₁ 1.6, λ₂ 0.007, β₂ 0.01, σ₂ 1.6 (`E/MakeGuess.f90` l. 9–19) | 5 DE seeds with KMV Table 4 injected into the population, + TikTak with 4096 Sobol points and the same warm start (`pol_v3_estimate.py` l. 63–64, 100, 106) | yes |
 | E3 | restarts / convergence | `ndfls = 3` sequential restarts, each from the previous solution; `rhobeg = 5` and `rhoend = 1e-4` in the transformed space; `maxfun = 500·(n + 1)` = 3500 per restart (`E/SetParameters.f90` l. 61–63; `E/Estimation.f90` l. 101–112). The paper run used 441 evaluations in total (`E/earnings_estimation_paper/iterations.txt`) | DE `tol 1e-6`, `maxiter 200`, `popsize 15`; NM `xatol 1e-4`, `fatol 1e-8`, 800 iterations | yes |
 | E4 | parameter space | logistic transforms: λ = 2·logistic(x), σ = 2·logistic(x), β = 1·logistic(x), i.e. **λ ∈ (0, 2), σ ∈ (0, 2), β ∈ (0, 1)** per quarter, for both components (`E/SetParameters.f90` l. 65–69; `E/dfovec.f90` l. 25, 46, 82, 89, 96, 103) | log box (`estimate.py` l. 33–39): λ₁ [0.01, 0.6], **β₁ [0.05, 8]**, σ [0.2, 3.5], λ₂ [0.001, 0.1], β₂ [1e-4, 0.2] | **yes**: β₁ ≤ 1 and σ ≤ 2 bind for Poland if v3's β₁ = 2.8 and σ₁ = 2.0 survive the other changes |
 | E5 | choice of the estimate | the end point of the single run | the lowest out-of-sample f across starts (100k workers, another seed) | yes |
@@ -4182,7 +4182,7 @@ match the data (Poland: 25–55). New outputs go to `output/pol_v3_kmvmethod/`.
 σ ≤ 2) and F1–F7 (a 3 × 11 grid fitted to the moments). Steps A2–A4 and B4 are
 numerical details. Point 4 (§31.4) measures each one separately.
 
-### 31.2 Replicating KMV's Table 3 with the KMV method
+### 31.2 Replicating KMV's Table 4 with the KMV method
 
 **Implementation.** Everything is an option; the defaults are unchanged, bit
 for bit (`tests/test_kmv_method.py`, 11 tests; the 12 older tests pass too).
@@ -4233,7 +4233,7 @@ full. Each estimate is also scored on a 400 000-worker panel with another seed
 
 | | λ₁ | β₁ | σ₁ | λ₂ | β₂ | σ₂ | var₂ (reset) | hl₂ (yr) | f_big |
 |---|---|---|---|---|---|---|---|---|---|
-| **Table 3** (rounded) | 0.080 | 0.761 | 1.74 | 0.007 | 0.009 | 1.53 | 0.655 | 10.8 | 0.0256 |
+| **Table 4** (rounded) | 0.080 | 0.761 | 1.74 | 0.007 | 0.009 | 1.53 | 0.655 | 10.8 | 0.0256 |
 | **KMV paper** (`parameters.txt`, unrounded) | 0.0799 | 0.762 | 1.735 | 0.00656 | 0.00939 | 1.526 | 0.603 | 10.9 | 0.0161 |
 | KMV's own re-run (`E/earnings_estimation_output/`) | 0.0799 | 0.754 | 1.734 | 0.00653 | 0.00921 | 1.527 | 0.611 | 11.0 | 0.0166 |
 | **DFLS, nsim 5000, 40 seeds: mean** | 0.0765 | 0.795 | 1.721 | 0.00785 | 0.0104 | 1.485 | **0.604** | 9.6 | 0.0250 |
@@ -4244,7 +4244,7 @@ full. Each estimate is also scored on a 400 000-worker panel with another seed
 | DFLS, nsim 200 000, 2 seeds: mean | 0.0815 | **1.000 (bound)** | 1.822 | 0.00907 | 0.0093 | 1.365 | 0.612 | 9.4 | **0.0093** |
 | DE (our optimizer), nsim 50 000, seed 7 | 0.0580 | 0.374 | 1.644 | 0.00442 | 0.0089 | 1.678 | 0.560 | 13.0 | 0.0177 |
 
-**Verdict: Table 3 is replicated within simulation noise.**
+**Verdict: Table 4 is replicated within simulation noise.**
 - With KMV's nsim = 5000 the published estimate lies inside the distribution
   of the method's estimator for every parameter (|z| ≤ 1.35; the largest is
   λ₂). The persistent component's ergodic variance is 0.604 ± 0.033
@@ -4252,7 +4252,7 @@ full. Each estimate is also scored on a 400 000-worker panel with another seed
 - KMV's own two runs (paper vs re-run) differ by 1–2% in β₁, β₂ and λ₂. Our
   seed-to-seed SDs are much larger (β₁ 19%, λ₂ 12%). KMV's two runs are close
   because they share the same random numbers, and therefore the same noise.
-- Table 3's rounding is not innocuous: λ₂ 0.00656 → 0.007 lifts var₂ from
+- Table 4's rounding is not innocuous: λ₂ 0.00656 → 0.007 lifts var₂ from
   0.603 to 0.655 and doubles f_big (0.0161 → 0.0256). §29.7 already noted
   this for the level (0.70 → 0.75).
 
@@ -4402,13 +4402,13 @@ the data.
   else stays v3: additive, lifecycle from z = 0, ages 25–55, 24 steps/yr,
   equal weights, our box, 50k / 100k workers.
 - Smaller budget, as briefed: one DE seed (7; maxiter 100, popsize 12, NM
-  polish 400, warm start at Table 3) and one Nelder-Mead from v3's estimate
+  polish 400, warm start at Table 4) and one Nelder-Mead from v3's estimate
   (800 iterations). Canonical = the lower OOS f.
 - The `dfls` row uses KMV's optimizer instead (from `MakeGuess` and from
   v3's estimate). Their logistic transform is part of it, so that row also
   carries KMV's box.
 - The pair row `reset+ergodic` was added. §29.7 suggested the two elements
-  belong together: each jump type reproduces Table 2 only in its own design.
+  belong together: each jump type reproduces Table 3 only in its own design.
 - **The `ergodic` row has only its NM start.** Its DE start (additive
   jumps, so no exact burn-in, about 5 s per evaluation) was in its final NM
   polish when the session ended on 2026-11-11 at about 22:30, and the
@@ -4467,7 +4467,7 @@ budget is enough to reproduce the full runs to about 1%.
      barely moves var₂ (1.23) but halves persistence (30 → 16 yr), with a
      3× worse fit (§29.8). In the ergodic design both jump types fit and give
      the same var₂. §29.7's "each spec only in its own design" concerns the
-     fit to Table 2 at KMV's parameters, not what the Polish data imply.
+     fit to Table 3 at KMV's parameters, not what the Polish data imply.
 2. **The 4-year "Δ5" is the largest single element**: var₂ 1.24 → 0.85,
    chain 1.50 → 1.07, at an equally good fit (0.0073).
    - Matching a 4-year model change to a 5-year data change asks the
@@ -5232,7 +5232,7 @@ compared with P1 at K = 256. Relative differences in %:
   so the error is < 1%.
 
 **Reconciliation with §3** ("converged by 6 steps per quarter").
-`output/pol_v4_nob/sec3_reconcile.json` repeats the §3 design: KMV Table 3
+`output/pol_v4_nob/sec3_reconcile.json` repeats the §3 design: KMV Table 4
 parameters (β₁ 0.761), additive jumps, lifecycle, exact decay, 50k
 workers. All 8 moments, not only kurt Δ1:
 
@@ -6020,6 +6020,16 @@ hard power-off, STOP after a second. Then the USA chain by the same rule
 (log/level, n₁ = 9) and stage 4 without a further question, unless a stop rule
 binds. S1 is calibrated; S2 (Poland (c)) takes **exactly S1's parameters**. The
 final report opens with S1 vs S2.
+
+### 36.7 KMV table numbers corrected (2026-12-23)
+
+Checked against the published text: Table 2 is the asset taxonomy, **Table 3 is
+the fit of the earnings moments, Table 4 the earnings parameters**, Table 7 the
+decomposition. This log, the README, the notebook and the code comments called
+the parameters "Table 3" and the moments "Table 2". Both are corrected
+everywhere. No number changed. Saved result files keep their old keys
+(`"Table 3 (rounded)"` and similar in `output/`), since results are not
+overwritten.
 
 ---
 

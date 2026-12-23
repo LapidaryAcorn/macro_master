@@ -432,7 +432,7 @@ and the quantity and price responses of capital are a material part of the
 **indirect** channel — which is the exact decomposition this thesis replicates.
 A one-asset model with equity + bonds (ARS's structure, §S1) has a thin version
 of this (the `capitalization` block), but no investment margin and no capital
-stock; KMV's Table 2 indirect effects run partly through capital that a
+stock; KMV's Table 7 indirect effects run partly through capital that a
 one-asset model does not have. So even where one-asset *calibrates* (GER), the
 channel decomposition it produces is structurally incomplete relative to what
 the thesis is trying to reproduce (this is the §S3 "composition differs"
@@ -468,7 +468,7 @@ work.
 | Swap our chain into `two_asset.make_grids`; retune `nB/nA` grids for `nZ = 75` | ~1 day |
 | Re-calibrate: unknowns `(β, χ₁)`, targets `asset_mkt = 0` and liquid `B = B̄`; pick `B̄` and illiquid-wealth / `tot_wealth` targets (SCF liquid vs illiquid split — data we'd need to assemble) | ~2 days |
 | The GE structure differs from ARS's: capital + investment (`Q, K, δ, εI`), sticky wages (`union`, `κw`), a bond/equity fund (`finance`, `ω`), distortionary labour tax. Understand it, decide which pieces to keep vs simplify toward KMV | ~2 days |
-| Re-derive the direct/indirect **and** channel decomposition (§S3) for this model — it has *more* channels (capital return, investment), which is closer to KMV's Table 2 | ~2–3 days |
+| Re-derive the direct/indirect **and** channel decomposition (§S3) for this model — it has *more* channels (capital return, investment), which is closer to KMV's Table 7 | ~2–3 days |
 | Re-validate against KMV: steady-state wealth distribution (liquid + illiquid), MPC distribution, monetary decomposition | ~2 days |
 | Re-run for USA/FRA/GER, check all three calibrate | ~1 day |
 

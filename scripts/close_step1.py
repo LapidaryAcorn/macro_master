@@ -4,7 +4,7 @@ Close-out driver for step 1.
 For each country (USA, FRA, GER):
   1. Full-budget SMM estimation with BOTH global optimisers (differential
      evolution and TikTak), serious simulation settings, warm-started at the
-     KMV Table 3 parameters.
+     KMV Table 4 parameters.
   2. Out-of-sample scoring of both estimates on a fresh-seed, larger panel.
   3. Agreement report: persistent-component parameters (lambda2/beta2/sigma2),
      bound-proximity of every parameter, and fit quality (8-moment table).
@@ -53,7 +53,7 @@ COUNTRIES = {
 }
 PERSISTENT = ("lambda2", "beta2", "sigma2")
 
-# KMV (2018) Table 3 ergodic variance of the persistent component,
+# KMV (2018) Table 4 ergodic variance of the persistent component,
 # lambda2 * sigma2^2 / (2 beta2) at (0.007, 0.009, 1.53).
 KMV_ERGODIC_VAR2 = 0.007 * 1.53 ** 2 / (2.0 * 0.009)
 

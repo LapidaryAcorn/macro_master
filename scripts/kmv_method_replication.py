@@ -1,7 +1,7 @@
 """
-Sec 31.2: replicate KMV's Table 3 with "the KMV method".
+Sec 31.2: replicate KMV's Table 4 with "the KMV method".
 
-Targets: KMV's own (E/SetParameters.f90 l. 49-59; Table 2 data column).
+Targets: KMV's own (E/SetParameters.f90 l. 49-59; Table 3 data column).
 Method: kmv_earnings.kmv_method.KMV_SIM (reset, Euler, 16 steps/yr, stationary
 start, 25-yr burn-in, 5 annual obs, one cross-section, 4-yr "d5"), KMV_WEIGHTS
 (kurtosis 0.5), DFLS from KMV's MakeGuess with 3 restarts.

@@ -1,7 +1,7 @@
 """
 Entry point. Usage:
 
-  # sanity check: simulate at KMV's published parameters, compare with Table 2
+  # sanity check: simulate at KMV's published parameters, compare with Table 3
   python -m kmv_earnings.run validate
 
   # full SMM estimation against a targets file, then produce the table
@@ -49,10 +49,10 @@ def build_table(targets: dict, params: dict, sim_kwargs: dict,
 
 def cmd_validate(args):
     sim_kwargs = dict(n_workers=args.n_workers, n_years_keep=36)
-    print("Simulating at KMV (2018) Table 3 parameters...")
+    print("Simulating at KMV (2018) Table 4 parameters...")
     df, disc = build_table(KMV_US_DATA_TARGETS, KMV_TABLE3_PARAMS, sim_kwargs)
     print(df.to_string(index=False))
-    print("\n('Data' = KMV Table 2 US targets. 'Model Estimated' should be close to")
+    print("\n('Data' = KMV Table 3 US targets. 'Model Estimated' should be close to")
     print(" KMV's model column: 0.70 0.23 0.46 16.5 12.1 0.56 0.67 0.85.)")
 
 

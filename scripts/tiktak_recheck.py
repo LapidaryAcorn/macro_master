@@ -55,7 +55,7 @@ def main():
         de = json.load(open(f"output/{cc.lower()}/params_de.json"))
         tt_old = json.load(open(f"output/{cc.lower()}/params_tiktak.json"))
 
-        print(f"\n{'='*70}\n{cc}  (warm start = KMV Table 3, n_sobol=2048)\n{'='*70}", flush=True)
+        print(f"\n{'='*70}\n{cc}  (warm start = KMV Table 4, n_sobol=2048)\n{'='*70}", flush=True)
         t0 = time.time()
         p_new, info = tiktak(targets, sim_kwargs=SIM, workers=WORKERS,
                              n_sobol=2048, n_local=15, disp=True,

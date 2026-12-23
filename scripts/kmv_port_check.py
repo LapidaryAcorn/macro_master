@@ -1,7 +1,7 @@
 """
 Sec 29: does the simulation design of the KMV estimation code port
 (Karibzhanov, Bank of Canada SDP 2020-13, github.com/ikarib/HANK_EarningsEstimation,
-estimate.cu) reproduce KMV Table 2 at the Table 3 parameters?
+estimate.cu) reproduce KMV Table 3 at the Table 4 parameters?
 
 Port design (read from estimate.cu): RESET jumps (z -> sigma*eps on arrival),
 Euler decay (1 - delta/4) per step, 16 steps/year with arrival prob lambda/4,
@@ -11,7 +11,7 @@ year (level: year 0; changes: year 1 vs 0 and year 4 vs 0 -- sic, the port's
 "5-year" change is log(y4/y0), a 4-year gap).
 
 Compared with this repo's design (additive jumps, lifecycle panel from z = 0,
-36 years, Sec 1-2) and with KMV's Table 2 model column.
+36 years, Sec 1-2) and with KMV's Table 3 model column.
 """
 import json, os, sys
 import numpy as np

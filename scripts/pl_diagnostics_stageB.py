@@ -194,7 +194,7 @@ def plot_param_comparison(countries: list[str]):
         ax.set_title(p)
         if p == "lambda1":
             ax.legend(fontsize=7)
-    fig.suptitle("Estimated parameters by country (KMV Table 3 marked)"
+    fig.suptitle("Estimated parameters by country (KMV Table 4 marked)"
                 + (" -- error bars = bootstrap 95% CI" if boot is not None else
                    " (no bootstrap CIs yet)"))
     fig.tight_layout(rect=(0, 0, 1, 0.95))

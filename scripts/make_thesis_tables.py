@@ -215,7 +215,7 @@ def t_replication():
     def prow(label, p, fmt=g):
         return row(label, *[fmt(p[k]) for k in PARAMS])
     body = [
-        prow("KMV, published (Table 3)", KMV_TABLE3),
+        prow("KMV, published (Table 4)", KMV_TABLE3),
         prow(f"This thesis, 5{{,}}000 workers (mean over {KMV_5K['n_runs']} seeds)", KMV_5K["mean"]),
         prow(r"\quad s.d.\ across seeds", KMV_5K["sd"], fmt=lambda x: g(x, 2)),
         prow(f"This thesis, 200{{,}}000 workers (mean of {KMV_200K['n_runs']} seeds)", KMV_200K["mean"]),

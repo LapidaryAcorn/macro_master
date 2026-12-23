@@ -24,7 +24,7 @@ elements from Sec 31.1:
 
 Starts (each -> <out>/runs/<name>.json, skipped if present):
   de_seed<s>   DE (+ bounded NM polish), warm start: MakeGuess for kmv,
-               v3's warm start (Table 3) otherwise
+               v3's warm start (Table 4) otherwise
   tiktak       TikTak
   nm_v3        Nelder-Mead from the v3 canonical estimate
   dfls_guess   DFLS from KMV's MakeGuess;  dfls_v3: DFLS from v3's estimate
