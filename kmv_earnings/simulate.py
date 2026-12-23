@@ -257,8 +257,61 @@ def moments_from_panel(logy: np.ndarray, n_age_cols: int | None = None,
     }
 
 
+# DECISIONS Sec 35: optional on-disk evaluation cache = checkpoint/resume for
+# long estimations. With deterministic optimizers (fixed seeds, workers=1,
+# common random numbers) a restarted run replays the cached evaluations
+# instantly and continues where it stopped. Default None: unchanged.
+MOMENT_CACHE: str | None = None
+_CACHE_MEM: dict | None = None
+
+
+def _cache_key(params, n_age_cols, d5_gap, cross_section, sim_kwargs):
+    pk = tuple((k, float(params[k]).hex()) for k in sorted(params))
+    sk = tuple(sorted((k, repr(v)) for k, v in sim_kwargs.items()))
+    return repr((pk, n_age_cols, d5_gap, cross_section, sk))
+
+
+def _cache_load():
+    global _CACHE_MEM
+    import json as _json, os as _os
+    _CACHE_MEM = {}
+    if _os.path.exists(MOMENT_CACHE):
+        with open(MOMENT_CACHE, encoding="utf-8") as fh:
+            for line in fh:
+                try:
+                    r = _json.loads(line)
+                except ValueError:          # a line cut by a power-off
+                    continue
+                _CACHE_MEM[r["k"]] = r["m"]
+        with open(MOMENT_CACHE, "rb+") as fh:       # close a line cut by a power-off
+            fh.seek(0, 2)
+            if fh.tell() > 0:
+                fh.seek(-1, 2)
+                if fh.read(1) != b"\n":
+                    fh.write(b"\n")
+
+
 def model_moments(params: dict, n_age_cols: int | None = None, d5_gap: int = 5,
                   cross_section: bool = False, **sim_kwargs) -> dict:
+    if MOMENT_CACHE is None:
+        return _model_moments(params, n_age_cols, d5_gap, cross_section, **sim_kwargs)
+    import json as _json, os as _os
+    if _CACHE_MEM is None:
+        _cache_load()
+    k = _cache_key(params, n_age_cols, d5_gap, cross_section, sim_kwargs)
+    if k in _CACHE_MEM:
+        return dict(_CACHE_MEM[k])
+    m = _model_moments(params, n_age_cols, d5_gap, cross_section, **sim_kwargs)
+    _CACHE_MEM[k] = m
+    with open(MOMENT_CACHE, "a", encoding="utf-8") as fh:
+        fh.write(_json.dumps({"k": k, "m": m}) + "\n")
+        fh.flush()
+        _os.fsync(fh.fileno())
+    return dict(m)
+
+
+def _model_moments(params: dict, n_age_cols: int | None = None, d5_gap: int = 5,
+                   cross_section: bool = False, **sim_kwargs) -> dict:
     """`n_age_cols`, `d5_gap`, `cross_section` as in moments_from_panel. With
     a lifecycle panel the first k simulated years do not depend on how many
     years follow (same RNG calls, in the same order), so only

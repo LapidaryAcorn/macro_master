@@ -491,6 +491,27 @@ discretization (§8d) proves to be a first-order problem.
 
 ---
 
+## S7. Two-asset step 2: stage 1, the income process (2026-12-23)
+
+Full record: DECISIONS §35.
+- **1a.** Poland baseline = P2 de03 (β₁_c 3.4), de01 = robustness, v4 =
+  "KMV cap".
+- **1b.** USA with the P2 method on KMV's targets is ready (variant `uex`,
+  `scripts/run_uex.sh`, evaluation cache = checkpoint/resume, tested).
+  - 4 starts: ≈ 12–18 h on 1 process, 7–10 h on 2.
+  - Not started; waiting for the go-ahead.
+- **1c. STOP.**
+  - The quarterly chain on the quarterly mean of exp(z₁) (Lloyd-Max +
+    Markov, `kmv_earnings/quarterly_chain.py`) does not meet the criterion
+    for Poland (c) at n₁ ≤ 9.
+  - log/level n = 9 has var Δ1 +5.4–5.8%; the variance-rescaled variant
+    has kurt Δ1 −20%.
+  - The error is the quantization of X, not z₂ and not the Markov
+    approximation.
+  - Options are in DECISIONS §35.3; recommended: a moment-matching
+    (maximum-entropy) discretization of X.
+- Stages 2–5 not started.
+
 ## Open (step 2)
 
 - **The one-asset calibration with our chains (§S4–S5, resolved for FRA/GER).**

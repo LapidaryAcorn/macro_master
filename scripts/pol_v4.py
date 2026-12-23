@@ -132,7 +132,23 @@ def config_pex(variant: str) -> dict:
                 targets=None, x0=x0)
 
 
+def config_uex(variant: str) -> dict:
+    """Sec 35 (1b): KMV's targets with exactly the P2 method (exact time
+    aggregation, continuous units, beta_c <= 20, sigma <= 3, lambda <= 2, KMV's
+    weights, resets). Starts: 1 = MakeGuess converted, 2 = A2's canonical de06
+    converted (output/pol_v4_nob/kmv), 3-4 = Sobol points of the box. Budget as
+    P2. Evaluation cache per start (checkpoint/resume) in <out>/cache/."""
+    assert variant == "uex", variant
+    cfg = config_pex("pex")
+    a2 = json.load(open(os.path.join(ROOT_NOB, "kmv", "params.json")))
+    cfg.update(variant=variant, out="output/usa_exact", targets=dict(km.KMV_TARGETS),
+               x0={1: to_cont(km.KMV_GUESS), 2: to_cont(a2)}, cache=True)
+    return cfg
+
+
 def config(variant: str) -> dict:
+    if variant == "uex":
+        return config_uex(variant)
     if variant == "pex":
         return config_pex(variant)
     if variant.split("_")[0] == "nob" or variant.startswith("kmv_nob"):   # not "nob1"
@@ -212,9 +228,15 @@ def estimate_point(targets, cfg, x0, seed, workers, de_kw=None):
     return km.relabel(p), info
 
 
-def run_start(i, cfg, workers):
+def run_start(i, cfg, workers, resume=False):
     path = os.path.join(cfg["out"], "runs", f"de{i:02d}.json")
-    if os.path.exists(path) or os.path.exists(path + ".running"):
+    if cfg.get("cache"):                     # Sec 35: checkpoint = evaluation cache
+        import kmv_earnings.simulate as _sim
+        cdir = os.path.join(cfg["out"], "cache")
+        os.makedirs(cdir, exist_ok=True)
+        _sim.MOMENT_CACHE = os.path.join(cdir, f"de{i:02d}.jsonl")
+        _sim._CACHE_MEM = None
+    if os.path.exists(path) or (os.path.exists(path + ".running") and not resume):
         print(f"[{cfg['variant']}/de{i}] exists or running, skipped", flush=True)
         return
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -355,6 +377,8 @@ def main():
     ap.add_argument("--variant", default="base")
     ap.add_argument("--ids", default="1")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--resume", action="store_true",
+                    help="ignore a stale .running marker (after a power-off); with the cache, replays")
     a = ap.parse_args()
     if a.what == "targets":
         write_targets()
@@ -364,7 +388,7 @@ def main():
         finalize(cfg)
         return
     for i in [int(s) for s in a.ids.split(",")]:
-        run_start(i, cfg, a.workers)
+        run_start(i, cfg, a.workers, resume=a.resume)
 
 
 if __name__ == "__main__":

@@ -5602,8 +5602,154 @@ with KMV death (ζ = 1/180), r = 0.005, wN = 0.7. One steady state takes
 
 ---
 
+## 35. Step 2 on the two-asset model: stage 1, the income process (2026-12-23)
+
+**Task (user, 2026-12-23).** Carry out all of step 2 on the two-asset model,
+Poland vs KMV. The thesis question: do KMV's (2018) conclusions hold with the
+Polish income process? Work in stages. Go on alone only when a stage's
+criterion is met; otherwise stop and report.
+- Rules: 1 process by default, at most 2; checkpoint and resume; commit and
+  push after each stage; ask before any computation > 1 h.
+- The task message was cut off in stage 4 (S4, "For each: liquid/illiquid
+  wealth ..."). Stage 5 has not been received.
+
+### 35.1 1a: the processes (settled by the user)
+
+- **Poland baseline = (c), P2 de03** (§33.9, β₁_c 3.41).
+- (d) de01 = robustness; (a) v4 = the "KMV cap" variant.
+- All in continuous units (§34.1 table).
+
+### 35.2 1b: USA with the P2 method — prepared, not run
+
+- **Variant `uex`** (`scripts/pol_v4.py`, `config_uex`), output `output/usa_exact/`:
+  - targets: KMV's (`km.KMV_TARGETS`);
+  - method identical to P2 (`config_pex`): exact Ei aggregation, M = 1,
+    β_c ≤ 20 (technical bound), σ ≤ 3, λ ≤ 2, KMV's weights, resets;
+  - budget DE 100 × 12 + NM 400 + 2 DFLS;
+  - canonical = the lowest OOS f.
+- **Starts:**
+  - 1 = MakeGuess converted (β₁_c 0.769);
+  - 2 = A2 de06 converted (β₁_c 2.84);
+  - 3–4 = Sobol points of the box.
+- **Basin rule as for Poland:** an interior basin is chosen. A solution near
+  a bound is recorded separately.
+- **Checkpoint/resume** (new, default off):
+  - `kmv_earnings/simulate.py` gets `MOMENT_CACHE`, an on-disk cache
+    (jsonl, fsync per line) of every `model_moments` evaluation.
+  - With deterministic optimizers (fixed seeds, workers = 1, CRN), a
+    restarted start replays the cache and continues exactly where it
+    stopped.
+  - `run_start(resume=True)` / `--resume` ignores a stale `.running` marker.
+  - `tests/test_moment_cache.py` (2 tests):
+    - with the cache off nothing changes;
+    - a run cut halfway, with a truncated last line, resumes and ends
+      bit-identical to an uninterrupted run.
+  - Full suite: 35 tests pass.
+- **Run script** `scripts/run_uex.sh`:
+  - `LANES=1` or `2`;
+  - commit + push after each start, and the cache every ~10 min;
+  - finalize at the end;
+  - after a power-off, just run it again.
+- **Time estimate:**
+  - one evaluation at 200k ≈ 1.4 s on one process;
+  - a P2 start used ≈ 7 900 evaluations, so ≈ 3–4.5 h per start;
+  - 4 starts: **≈ 12–18 h on 1 process, ≈ 7–10 h on 2**.
+  - Not started: > 1 h, waits for the user.
+
+### 35.3 1c: the quarterly chain on the quarterly mean of the flow — **STOP**
+
+**Construction** (`kmv_earnings/quarterly_chain.py`):
+- Quarterly income Y_q ≈ exp(z₂,q) · X_q, with X_q = ∫_q exp(z₁) dt.
+  - z₂ is held within the quarter, as in the estimation model (exact_sim,
+    M = 1).
+- **z₂:** as before, a 15-point grid rescaled to the exact stationary
+  variance, P₂ = expm(Q₂).
+- **z₁:**
+  - X_q is simulated exactly (Ei, exact jump times, stationary start);
+    100k × 100 quarters.
+  - The cells come from a 1-D optimal quantizer (Lloyd-Max) with n points.
+  - P₁ = the empirical cell-to-cell frequencies of consecutive quarters, so
+    the persistence of X_q is kept.
+- P = P₁ ⊗ P₂, mean income normalised to 1.
+- No global rescale; nothing is fitted to the annual moments.
+- **Check:** the 8 annual moments as HANK sees them (sum of 4 quarterly e's,
+  200k), against the exact continuous process (§34, 400k).
+- Reproduced by `scripts/qchain_explore.py`, which writes
+  `output/qchain/explore.json`.
+
+**Error decomposition (c)**, relative deviations from the process, in %
+(fractions in pp):
+
+| version | var y | var Δ1 | var Δ5 | kurt Δ1 | kurt Δ5 | <0.1 | <0.2 | <0.5 |
+|---|---|---|---|---|---|---|---|---|
+| exact X + exact z₂ (quarterly hold) | −0.9 | +1.0 | +0.5 | +1.3 | −2.4 | 0.0 | +0.2 | +0.3 |
+| exact X + z₂ chain | −1.5 | +1.5 | +0.7 | +0.1 | −0.9 | −1.2 | −1.1 | +0.1 |
+| X quantized, n = 9, true path | −0.2 | +5.6 | +2.6 | −14.0 | −9.5 | −0.8 | +0.8 | +1.2 |
+| X as a Markov chain, n = 9 | −0.6 | +4.4 | +2.7 | −14.4 | −6.7 | −0.1 | +0.8 | +1.2 |
+
+- The product decomposition and the z₂ chain cost ≤ 1.5%.
+- The Markov approximation of X costs nothing (X has AC 0.18 in (c)).
+- **The whole error is the quantization of X.**
+
+**Quantizer variants**, n₁ ∈ {3, 5, 7, 9} (the task's set). The best
+rows are shown; all rows are in `explore.json`.
+
+| set | quantizer | n₁ | var y | var Δ1 | var Δ5 | kurt Δ1 | kurt Δ5 | <0.1 | <0.2 | <0.5 | criterion |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| (c) | log cells / level centroid | 9 | +0.4 | **+5.4…+5.8** | +1.8…2.5 | −14.2…−14.6 | −11.5…−12.0 | −2.0 | −0.5 | +0.9 | **no** |
+| (c) | log/log + variance rescale | 9 | −1.0 | −2.2 | −2.0 | **−20…−21** | −13…−14 | −3.5 | −0.6 | +1.0 | **no** |
+| (c) | log/log | 9 | −2.3 | −7.0 | −3.7 | −19.9 | −12.6 | −2.0 | −0.3 | +1.2 | no |
+| (c) | level/level | 9 | −3.5 | −13 | −9 | +25…+28 | +6 | +24 | +15 | +3 | no |
+| (d) | log/level | 9 | +0.7…1.3 | +7.9…9.9 | +3.8…4.4 | −9.7…−12.9 | −7.7…−9.8 | +1.0 | −2.2 | −0.3 | no |
+| (d) | log/log + rescale | 9 | −0.7 | −0.3 | −0.8 | −21…−23 | −12…−13 | −0.2 | −2.7 | −0.5 | no |
+| (a) | log/level | 7 | −1.0 | −2.7 | +0.2 | −12.9 | −12.1 | −0.6 | +2.9 | +0.8 | **yes** |
+
+(Ranges over the two X seeds, 2027 and 31, at n = 9.)
+
+**Outside the task's set** (information only, log/level):
+- (c) passes at n₁ = 11, on the edge (var Δ1 +5.0%), and at 13 (var Δ1
+  +3.9%, kurtoses −6 / −8%).
+- (d) fails even at 13: var Δ1 stays at +7.2% from 11 to 13.
+
+**Diagnosis.**
+- At β₁_c ≥ 3, X_q is a mixture: in about 80% of quarters there is no
+  arrival and log X ≈ 0 (sd < 0.01). The rest are jump quarters with a wide
+  spread (sd of log X ≈ 0.35, p99 +1.7).
+- An n-point grid has to choose between the tail (kurtosis) and the
+  centre (the variance of small changes).
+  - Lloyd-Max (MSE in log X) spends its points on the tails and does not
+    refine the central cell.
+  - So with level centroids the bias in var Δ1 does not vanish with n:
+    Jensen inside the wide central cell.
+  - Rescaling the variance fixes the variances but not the kurtoses.
+- At β₁_c ≈ 1 (a), X is persistent (AC 0.47) and smoother, so 7 points are
+  enough.
+
+**Stage 1c criterion not met for the Polish baseline (c) at n₁ ≤ 9.**
+Stopped before USA (it waits on 1b anyway). Options for the user:
+1. **A moment-matching discretization of X instead of Lloyd-Max** (e.g.
+   maximum entropy, Tanaka–Toda 2013). The grid is chosen (cells refined at
+   the centre) and the probabilities match E[X], var and kurtosis of log X,
+   and the mass at log X ≈ 0. It is a different rule, chosen for the
+   distribution of X, not fitted to the annual moments. Recommended as the
+   next attempt; cheap, minutes.
+2. Allow n₁ = 11–13 (log/level). (c) passes, (d) does not. The chain grows
+   to 165–195 states, which raises the cost of the two-asset model
+   (≈ linear in n_z).
+3. Relax the criterion (e.g. var Δ1 ±6% and kurtosis ±15% with log/level
+   n = 9, or kurtosis ±25% with the rescale variant).
+4. Leave z₁ as the 5-point chain from the generator (the known error of §34).
+
+---
+
 ## Open decisions (not yet settled)
 
+- **§35 (2026-12-23): two-asset step 2, stage 1 stopped at 1c.** The
+  quarterly chain on the quarterly mean of exp(z₁) does not meet the
+  criterion for Poland (c) at n₁ ≤ 9. Choose: maximum-entropy discretization
+  of X (recommended), n₁ = 11–13, a relaxed criterion, or the old z₁. 1b (USA,
+  `uex`, 12–18 h) waits for the go-ahead. The task message was cut off in
+  stage 4; stage 5 has not been received.
 - **§34 (2026-12-22): the chain for HANK hardly depends on β₁ above ≈ 3.**
   (c) β₁_c 3.4 and (d) 19.3 give practically the same 5 × 15 chain (ergodic
   0.78 / 0.76, z₁ iid per quarter; fixed-parameter HANK MPC 0.21 / 0.23,
