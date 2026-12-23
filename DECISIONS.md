@@ -6031,10 +6031,47 @@ everywhere. No number changed. Saved result files keep their old keys
 (`"Table 3 (rounded)"` and similar in `output/`), since results are not
 overwritten.
 
+### 36.8 Earnings check of the 1.85 division: FAILS, stage 4 stopped (2026-12-23)
+
+The check of §36.6, point 2, run before S1 exists: household parameters of the
+S0 calibration on bands (`val_robust.json`, 40 a-points), hours normalised to 1,
+200k households, sum of four quarters. Same income paths on both sides
+(`hank_step2/s4_earnings.py`, `output/twoasset/earnings_check.jsonl`). Ratio of
+the moment of model earnings to the moment of the chain before the division:
+
+| chain, divisor | var y | var Δ1 | var Δ5 | kurt Δ1 | kurt Δ5 |
+|---|---|---|---|---|---|
+| KMV, 1.85 | **0.61** | 0.89 | 0.73 | 0.90 | 0.91 |
+| Poland (c), 1.85 | **0.63** | 0.94 | 0.75 | 1.02 | 1.05 |
+| KMV, 1.5 | 0.99 | 1.48 | 1.21 | 0.88 | 0.89 |
+| Poland (c), 1.5 | 1.04 | 1.64 | 1.30 | 1.01 | 1.02 |
+| KMV, 1.4 | 1.15 | 1.74 | 1.44 | 0.88 | 0.89 |
+
+- **Stop rule binds:** the level variance is 39% (KMV) and 37% (Poland) too low;
+  the limit was 10%. The USA cannot be checked before 1b ends.
+- **It is a property of KMV's model, not of ours.** In the replica of their own
+  scheme the quarterly cross-section of log earnings has variance 0.541 against
+  0.846 in their chain, ratio 0.64 (`s4_earnings_fd.py`).
+- **Probable reason:** a transitory shock leaves consumption unchanged, so hours
+  amplify it (elasticity of earnings up to 2). A persistent shock moves
+  consumption with it and hours barely respond, while the division still shrinks
+  it by 1.85.
+- **No single divisor works:** 1.5 fits the level but makes var Δ1 48–64% too
+  high. The 1.5 and 1.4 rows are diagnostics; nothing was changed in the model.
+- Poland and KMV are distorted almost equally at 1.85 (0.63 and 0.61).
+- Limits: parameters were not recalibrated for each divisor or chain.
+
+Options: (A) keep 1.85 as KMV do and report the shortfall; (B) divisor 1.5;
+(C) hours not chosen by the household (sticky-wage version): no division, and
+earnings equal the chain exactly. Recommended: A as the baseline, C for both S1
+and S2 next to it. 1b continues, since it does not depend on this.
+
 ---
 
 ## Open decisions (not yet settled)
 
+- **§36.8 (2026-12-23): stage 4 stopped.** Productivity / 1.85 leaves the level
+  variance of model earnings 37–39% below the chain. Options A, B, C.
 - ~~§36.5 (2026-12-23): before stage 4 of the two-asset step.~~ **Settled,
   §36.6.**
 - ~~§35 (2026-12-23): two-asset step 2, stage 1 stopped at 1c.~~ **Settled,
