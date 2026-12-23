@@ -5748,7 +5748,7 @@ matched only to the distribution of X implied by the process.
 - New criterion: variances ±7%, kurtoses ±15%, fractions ±5 pp.
 - If it fails: log/level n₁ = 9, no further attempts.
 - **The threshold was relaxed AFTER seeing the results of §35.3** (the first
-  one was ±5% on the variances). Reasons (my reading, for the user to confirm):
+  one was ±5% on the variances). Reasons (confirmed by the user, 2026-12-23):
   - the first criterion failed by less than 1 pp on one moment;
   - the error comes from the number of points, not from the rule;
   - n₁ = 13 raises the state count from 135 to 195.
@@ -5993,13 +5993,40 @@ and their elasticities are per quarterly change of r_b; both confirmed in
    wages as robustness.
 4. **a grid** for S1–S3: 80 points with recalibration (recommended).
 
+### 36.6 The four decisions, settled (2026-12-23)
+
+The user accepted all four recommendations of §36.5, with conditions.
+
+1. **Hand-to-mouth targets on ±$1,000 bands.**
+   - The target values come from **KMV's model** (our replica of their solver),
+     **not from data**. The data are 10 / 20 / 15% (poor HtM, wealthy HtM,
+     b < 0). KMV's model in these bands gives about 20% (b and a near zero) and
+     49% (b near zero). This note goes here and in the calibration table of the
+     thesis.
+   - The values are computed from the replica on as dense a grid as possible,
+     and their dependence on the grid is reported with them.
+   - The exact-mass-at-zero variant stays as robustness.
+2. **Log productivity / 1.85 for every chain, S0–S3, only with individual
+   hours.** Check before S1–S3: the eight annual moments of model **earnings**
+   (productivity × hours, sum of four quarters) against the chain before the
+   division, for Poland and the USA. **Stop rule: STOP and report if the level
+   variance differs by more than 10%.**
+3. **Individual hours are the baseline;** sticky wages are stage-5 robustness.
+4. **80 a-points with recalibration.** On S0 also 120 or 160 points: report if
+   the MPC or the direct effect moves by more than 1.5 pp.
+
+Order: 1b (USA) now, one process, nothing heavy in parallel; one resume after a
+hard power-off, STOP after a second. Then the USA chain by the same rule
+(log/level, n₁ = 9) and stage 4 without a further question, unless a stop rule
+binds. S1 is calibrated; S2 (Poland (c)) takes **exactly S1's parameters**. The
+final report opens with S1 vs S2.
+
 ---
 
 ## Open decisions (not yet settled)
 
-- **§36.5 (2026-12-23): before stage 4 of the two-asset step.** HtM targets on
-  $1,000 bands or exact mass; productivity / 1.85 for Poland too; individual
-  labour supply as the baseline; 80-point a grid.
+- ~~§36.5 (2026-12-23): before stage 4 of the two-asset step.~~ **Settled,
+  §36.6.**
 - ~~§35 (2026-12-23): two-asset step 2, stage 1 stopped at 1c.~~ **Settled,
   §35.4:** log/level n₁ = 9. 1b (USA, `uex`) runs after stages 2–3.
 - **§34 (2026-12-22): the chain for HANK hardly depends on β₁ above ≈ 3.**
