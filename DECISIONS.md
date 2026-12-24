@@ -6237,6 +6237,11 @@ improved the fit:
 
 - With wealth held fixed the band shares hardly depend on the grid, and S0 is
   within 1.7 pp of the last row.
+- **S0 results at these parameters** (80 points, next to the stage-3 band run on
+  40 points and its targets 20.3 / 49.0 / 11.2): MPC 18.1% vs 18.0%; direct /
+  w + profits / T / r_a and q: 23.5 / 48.4 / 29.5 / −1.4 vs 23.6 / 47.3 / 30.6 /
+  −1.5; elasticity of C −2.70 vs −2.76. Transmission barely moves with the a
+  grid and with these targets.
 - **Nothing was changed.** The target values are the user's decision (§36.6).
   Options: (1) the last row, 21.2 / 49.5 / 13.7 (recommended: densest grid **and**
   the wealth we calibrate to); (2) KMV's own grid, 20.3 / 49.0 / 11.2; (3) keep
