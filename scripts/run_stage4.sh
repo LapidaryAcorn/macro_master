@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # DECISIONS Sec 37: stage 4, one process. Resumable: rerun after a power-off;
 # finished steps are skipped, calibrations and S2 continue from their .jsonl logs.
-#   bash scripts/run_stage4.sh S0      KMV chain, 80 a-points; S0b: 160 a-points
-#   bash scripts/run_stage4.sh S1      USA: calibration and IRF, versions A and C
-#   bash scripts/run_stage4.sh S2      Poland (c) with S1's parameters, A and C; then S3 (A)
+#   bash scripts/run_stage4.sh all     S0 -> S1, S2 (A) -> S1_C, S2_C -> S3 (Sec 37.8)
+#   bash scripts/run_stage4.sh S0b     S0 on 160 a-points
+# s4_check.py ends the queue when a target, a market or the A-vs-C rule fails.
+# S0 of Sec 37.7 (old targets) stays in S0.*; the new one is S0t2.*
 set -eu
 cd "$(dirname "$0")/.."
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1 PYTHONIOENCODING=utf-8
-O=output/twoasset; T=$O/kmv_fd_dense.json; L=logs/stage4.log; mkdir -p logs
+O=output/twoasset; T=$O/targets_s4.json; L=logs/stage4.log; mkdir -p logs
 US=output/qchain/chain_usa_n9; PL=output/qchain/chain_c_n9
 say() { echo "$* $(date)" >> $L; }
 save() { git add $O/*.json $O/*.jsonl $O/*.npz; git commit -q -m "Sec 37 stage 4: $1
@@ -24,12 +25,18 @@ own() {  # calibration name, output name
 swap() {  # base, output
     [ -e $O/$2.json ] || { say "swap $2"; python -u hank_step2/s4_run.py swap --base $O/$1 --chain $PL --out $O/$2 >> logs/$2.log 2>&1; save "$2"; }
 }
-A="0.01366 0.0585 0.3412 0.01655 0.775"     # start = S0 on 40 a-points (cal_kmv_robust), rho kappa0 kappa2 wedge vchi
+chk() { say "check $*"; python -u hank_step2/s4_check.py "$@" >> logs/s4_check.log 2>&1 || { say "STOP: $* (logs/s4_check.log)"; exit 3; }; }
+trap 'r=$?; [ $r = 0 ] || say "ENDED code $r"' EXIT
+A="0.01366 0.03539 0.3783 0.01609 0.74"     # start = an evaluation of cal_S0.jsonl: rho kappa0 kappa2 wedge vchi
 C="0.01366 0.0585 0.3412 0.01655"
 case $1 in
-S0) cal S0 kmv 80 ind $A; own S0 S0 ;;
-S0b) cal S0_na160 kmv 160 ind $A; own S0_na160 S0_na160 ;;
-S1) cal S1_A $US 80 ind $A; own S1_A S1; cal S1_C $US 80 union $C; own S1_C S1_C ;;
-S2) swap S1 S2; swap S1_C S2_C; cal S3_A $PL 80 ind $A; own S3_A S3 ;;
+all)
+    cal S0t2 kmv 80 ind $A; own S0t2 S0t2; chk own S0t2
+    cal S1_A $US 80 ind $A; own S1_A S1; chk own S1
+    swap S1 S2; chk swap S2; chk verdict S1 S2
+    cal S1_C $US 80 union $C; own S1_C S1_C; chk own S1_C
+    swap S1_C S2_C; chk swap S2_C; chk verdict S1_C S2_C; chk compare
+    cal S3_A $PL 80 ind $A; own S3_A S3; chk own S3 ;;
+S0b) cal S0t2_na160 kmv 160 ind $A; own S0t2_na160 S0t2_na160; chk own S0t2_na160 ;;
 esac
 say "DONE $1"

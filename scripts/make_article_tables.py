@@ -8,7 +8,7 @@ Sources
   Poland (c)   output/beta1_chains/report.json ["c"]      targets/pol_grid_v4.json
   USA          output/usa_exact/chosen.json                kmv_method.KMV_TARGETS
   S0 ... S3    output/twoasset/S<k>.json, S<k>_irf.npz     (hank_step2/s3_irf.py)
-  replica      output/twoasset/kmv_fd_dense.json           (hank_step2/kmv_fd.py)
+  replica      output/twoasset/targets_s4.json           (hank_step2/kmv_fd.py)
 
 Run:  python scripts/make_article_tables.py  -> output/article_tables/, output/article_figures/
 """
@@ -52,7 +52,8 @@ def write(name, lines, sources):
 
 PL = load(os.path.join(ROOT, "output", "beta1_chains", "report.json"))["c"]
 US = load(os.path.join(ROOT, "output", "usa_exact", "chosen.json"))
-S = {k: load(os.path.join(TWO, k + ".json")) for k in ("S0", "S1", "S2", "S3")}
+FILE = {"S0": "S0t2"}          # S0 with the targets of DECISIONS 37.8; S0.json has the earlier ones
+S = {k: load(os.path.join(TWO, FILE.get(k, k) + ".json")) for k in ("S0", "S1", "S2", "S3")}
 
 
 def get(x, *keys):
@@ -98,7 +99,7 @@ def t_fit():
 def t_calibration():
     """Targets and calibrated parameters. The band targets are MODEL values (KMV's own
     steady state, our replica), not data (user, DECISIONS 36.6)."""
-    rep = load(os.path.join(TWO, "kmv_fd_dense.json"))
+    rep = load(os.path.join(TWO, "targets_s4.json"))
     s = lambda k, *q, m=1, d=1: PH if get(S[k], *q) is None else f"{m * get(S[k], *q):.{d}f}"
     T = lambda q: PH if rep is None else f"{100 * rep[q]:.1f}"
     cols = ("S0", "S1", "S3")
@@ -121,7 +122,7 @@ def t_calibration():
              r"(our replica of their solver), not data; in the data 10\% of households are poor hand-to-mouth, 20\% wealthy "
              r"hand-to-mouth and 15\% have $b<0$.",
              r"\end{tablenotes}", r"\end{threeparttable}"],
-          "output/twoasset/{S0,S1,S3}.json, kmv_fd_dense.json")
+          "output/twoasset/{S0,S1,S3}.json, targets_s4.json")
 
 
 def t_chains():
@@ -236,7 +237,7 @@ def t_bands():
 def fig_irf():
     """IRF to KMV's shock: small multiples, one line per economy (dataviz palette slots 1-3)."""
     runs = [(k, lab, c, ls) for k, lab, c, ls in (("S0", "KMV chain (S0)", "#7a7a75", "--"), ("S1", "United States (S1)", "#2a78d6", "-"),
-            ("S2", "Poland (S2)", "#eb6834", "-")) if S[k] and os.path.exists(os.path.join(TWO, k + "_irf.npz"))]
+            ("S2", "Poland (S2)", "#eb6834", "-")) if S[k] and os.path.exists(os.path.join(TWO, FILE.get(k, k) + "_irf.npz"))]
     if not runs:
         return print("no IRF yet: figure skipped")
     import matplotlib; matplotlib.use("Agg")
@@ -246,7 +247,7 @@ def fig_irf():
               ("rb", "Liquid return (pp p.a.)"), ("w", "Wage (%)"), ("T", "Transfers (% of GDP)"))
     for a_, (v, title) in zip(ax.flat, panels):
         for k, lab, c, ls in runs:
-            d = np.load(os.path.join(TWO, k + "_irf.npz"))[v][:20]
+            d = np.load(os.path.join(TWO, FILE.get(k, k) + "_irf.npz"))[v][:20]
             g = S[k]["ge"]
             lev = {"I": g["delta"] * g["K"], "Y": g["Y"], "w": g["w"], "T": g["Y"]}.get(v)
             if v == "C":

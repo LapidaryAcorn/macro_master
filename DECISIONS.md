@@ -6247,12 +6247,45 @@ improved the fit:
   the wealth we calibrate to); (2) KMV's own grid, 20.3 / 49.0 / 11.2; (3) keep
   14.8 / 51.5 / 12.0 and accept the miss.
 
+### 37.8 New band targets and a wider liquid-wealth range, both set AFTER seeing S0 (2026-12-24)
+
+Decisions of the user on §37.7. **Both were made after the S0 result of §37.7
+was known**, before any result of S1, S2 or S3.
+
+- **Band targets changed** from 14.8 / 51.5 / 12.0 to **21.2 / 49.5 / 13.7**
+  (`output/twoasset/targets_s4.json`), for S0, S1 and S3 (A and C); S2 takes S1's
+  parameters. **Reason:** the previous values came from an economy with different
+  wealth (A = 4.83 instead of 2.92 annual GDP). The new ones come from the same
+  160 × 100 replica with ρ moved so that A = 2.92 (ρ 0.01352 instead of KMV's
+  value; all else KMV's).
+- **Liquid wealth, criterion loosened.** The target stays 0.26, but a result of
+  **0.22–0.27** is accepted (before: ± 5%, i.e. 0.247–0.273). **Reason:** KMV
+  themselves obtain 0.23 with this target. Outside the range: STOP.
+- All other criteria unchanged: A ± 5%, bands ± 3 pp.
+- **The thresholds "similar / different" of §37.2 are untouched.**
+- **Order:** S0 → S1 (A) → S2 (A) → S1 (C) → S2 (C) → S3, one process, commit after
+  each. STOP only if a calibration target is missed, a market does not clear, or A
+  and C lead to different conclusions.
+
+How the stops are applied (`hank_step2/s4_check.py`, mine, fixed before the
+results): the calibration criteria are read on the final steady state, after exact
+market clearing; a market counts as cleared if its steady-state residual is below
+0.1% and the goods-market residual (not imposed) in the IRF is below 1% of the
+largest change of C. S2 is not calibrated, so only the market rule applies to it.
+S0 is recalibrated under a new name (`S0t2`); `S0.*` keeps the run of §37.7. For
+the record, that old run would also pass the new criteria (B 0.236, bands 21.8 /
+51.3 / 12.3).
+
+**Limit:** the replica that gives the new bands has liquid wealth of 0.19 annual
+GDP, below both the target and the accepted range, so the bands and liquid wealth
+still do not come from one economy.
+
 ---
 
 ## Open decisions (not yet settled)
 
-- **§37.7 (2026-12-24): stage 4 stopped before S1.** The joint band target
-  (14.8%) is inconsistent with A = 2.92. Options (1)–(3).
+- ~~§37.7 (2026-12-24): stage 4 stopped before S1.~~ **Settled, §37.8:** bands
+  21.2 / 49.5 / 13.7, liquid wealth accepted at 0.22–0.27.
 - ~~§36.8 (2026-12-23): stage 4 stopped by the earnings check.~~ **Settled,
   §37.1:** A main, C alongside for S1 and S2; thresholds in §37.2.
 - ~~§36.5 (2026-12-23): before stage 4 of the two-asset step.~~ **Settled,
