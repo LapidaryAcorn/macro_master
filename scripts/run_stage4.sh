@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # DECISIONS Sec 37: stage 4, one process. Resumable: rerun after a power-off;
 # finished steps are skipped, calibrations and S2 continue from their .jsonl logs.
-#   bash scripts/run_stage4.sh S0      KMV chain, 80 and 160 a-points (does not need 1b)
+#   bash scripts/run_stage4.sh S0      KMV chain, 80 a-points; S0b: 160 a-points
 #   bash scripts/run_stage4.sh S1      USA: calibration and IRF, versions A and C
 #   bash scripts/run_stage4.sh S2      Poland (c) with S1's parameters, A and C; then S3 (A)
 set -eu
@@ -27,7 +27,8 @@ swap() {  # base, output
 A="0.01366 0.0585 0.3412 0.01655 0.775"     # start = S0 on 40 a-points (cal_kmv_robust), rho kappa0 kappa2 wedge vchi
 C="0.01366 0.0585 0.3412 0.01655"
 case $1 in
-S0) cal S0 kmv 80 ind $A; own S0 S0; cal S0_na160 kmv 160 ind $A; own S0_na160 S0_na160 ;;
+S0) cal S0 kmv 80 ind $A; own S0 S0 ;;
+S0b) cal S0_na160 kmv 160 ind $A; own S0_na160 S0_na160 ;;
 S1) cal S1_A $US 80 ind $A; own S1_A S1; cal S1_C $US 80 union $C; own S1_C S1_C ;;
 S2) swap S1 S2; swap S1_C S2_C; cal S3_A $PL 80 ind $A; own S3_A S3 ;;
 esac

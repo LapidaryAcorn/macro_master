@@ -6186,6 +6186,29 @@ Replica of KMV's solver at their published parameters (`kmv_fd.py`); shares in
   (direct effect within 0.01 pp, elasticity of C within 0.0004, K, N and r_b
   unchanged to 4 digits).
 
+### 37.6 1b finished: the USA next to Poland; earnings check passed (2026-12-24)
+
+Four starts, 18:14–06:51, no power-off. OOS f: de04 0.00058, de02 0.00073, de01
+0.0099, de03 0.036 (λ₂ near its lower bound). Chosen by the rule of §37.4:
+**de04**, interior. No start near a bound is better, so there is no separate
+near-bound solution as in Poland (d).
+
+| per quarter | λ₁ | β₁ | σ₁ | λ₂ | β₂ | σ₂ | var z₁ | var z₂ | half-life z₂ (yr) |
+|---|---|---|---|---|---|---|---|---|---|
+| USA (de04) | 0.156 | 3.593 | 2.447 | 0.0116 | 0.00624 | 1.138 | 0.127 | 0.624 | 9.7 |
+| Poland (c) | 0.199 | 3.405 | 2.390 | 0.0129 | 0.00461 | 1.011 | 0.162 | 0.596 | 9.9 |
+
+- The same basin in both countries. The two estimates are close; the remaining
+  differences are more frequent z₁ shocks in Poland and a slightly larger z₂ in
+  the USA.
+- Moments are fitted within 2.1% (exact process).
+- **Chain (log/level, n₁ = 9):** errors −0.3 / +6.6 / +2.3 / −15.7 / −11.9 /
+  −1.1 / −1.2 / +0.7. As for Poland (c) (−15.6), the kurtosis of 1-year changes
+  minimally misses the relaxed 15% threshold. Same rule, nothing changed.
+- **Earnings check (version A):** shortfall of the level variance 38.1% (USA),
+  37.3% (Poland), 38.7% (KMV). Difference USA − Poland 0.8 pp < 5 pp: **the stop
+  rule does not bind.** Hours respond as in the others: z₁ 0.44, z₂ 0.09.
+
 ---
 
 ## Open decisions (not yet settled)
