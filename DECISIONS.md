@@ -6280,10 +6280,51 @@ the record, that old run would also pass the new criteria (B 0.236, bands 21.8 /
 GDP, below both the target and the accepted range, so the bands and liquid wealth
 still do not come from one economy.
 
+### 37.9 S0 passes; S1 (A) misses two band targets: queue stopped before S2 (2026-12-24)
+
+Criteria of §37.8, read on the final steady states:
+
+| | target | accepted | S0 (`S0t2`) | S1 (A) |
+|---|---|---|---|---|
+| illiquid / annual GDP | 2.92 | 2.77–3.07 | 2.92 | 2.92 |
+| liquid / annual GDP | 0.26 | 0.22–0.27 | 0.252 | 0.268 |
+| \|b\| and a ≤ $1k (%) | 21.2 | 18.2–24.2 | 23.5 | **16.6 ✗** |
+| \|b\| ≤ $1k (%) | 49.5 | 46.5–52.5 | 49.0 | 46.7 |
+| b < −$1k (%) | 13.7 | 10.7–16.7 | 13.8 | **10.1 ✗** |
+
+Markets clear in both (steady state < 0.02%, goods market in the IRF < 0.1% of dC).
+
+- **Probably not an optimizer failure.** S1 used all 12 iterations (47
+  evaluations), but the objective has been flat since evaluation 12 (21.5–25). The
+  parameters pull the two missed bands against each other: a lower borrowing
+  wedge adds debtors and removes households near zero. In a linear
+  approximation around five of the iterates, with A and N exact and B in its range,
+  the smallest band tolerance that could be met is ±3.1 to ±4.4 pp, never ±3.
+  This is local evidence from existing evaluations; no second start was run.
+- **Structure:** four household parameters (ρ, κ₀, κ₂, wedge; the disutility of
+  labour serves N = 1) for five targets, so an exact fit is not guaranteed on
+  another chain. The band targets are values of KMV's model **on KMV's chain**.
+- **Results (parameters as calibrated):**
+
+| | MPC (%) | direct | w + profits | T | r_a, q | elasticity of C |
+|---|---|---|---|---|---|---|
+| S0 (`S0t2`) | 17.7 | 24.4 | 47.1 | 29.9 | −1.3 | −2.73 |
+| S1 (A), misses two targets | 15.3 | 26.8 | 45.0 | 29.4 | −1.3 | −2.58 |
+
+- **S2, S1 (C), S2 (C) and S3 were not started,** so there is no S1 vs S2 verdict.
+  Nothing was changed.
+- **Options:** (1) keep S1 as calibrated, record the two misses (−4.6 and −3.5 pp),
+  continue, and add a cross-check at the parameters of S0, which meet every
+  criterion: the KMV chain replaced by the USA chain and by Poland's (recommended);
+  (2) free κ₁ as a fifth parameter, a departure from KMV's formula; (3) a second
+  start with the same targets.
+
 ---
 
 ## Open decisions (not yet settled)
 
+- **§37.9 (2026-12-24): S1 (A) misses two band targets; stopped before S2.**
+  Options (1)–(3).
 - ~~§37.7 (2026-12-24): stage 4 stopped before S1.~~ **Settled, §37.8:** bands
   21.2 / 49.5 / 13.7, liquid wealth accepted at 0.22–0.27.
 - ~~§36.8 (2026-12-23): stage 4 stopped by the earnings check.~~ **Settled,
