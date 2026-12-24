@@ -6209,10 +6209,45 @@ near-bound solution as in Poland (d).
   37.3% (Poland), 38.7% (KMV). Difference USA − Poland 0.8 pp < 5 pp: **the stop
   rule does not bind.** Hours respond as in the others: z₁ 0.44, z₂ 0.09.
 
+### 37.7 S0 on 80 points misses the joint band target: stage 4 stopped before S1 (2026-12-24)
+
+S0 (KMV chain, version A, 80 a-points), targets of §37.5, 47 evaluations. The
+optimizer stopped at its evaluation limit, and the last iterations no longer
+improved the fit:
+
+| | target | S0 | criterion |
+|---|---|---|---|
+| illiquid / annual GDP | 2.92 | 2.94 | ± 5% ✓ |
+| liquid / annual GDP | 0.26 | 0.241 | ± 5% ✗ (−7%) |
+| \|b\| and a ≤ $1k (%) | 14.8 | **21.9** | ± 3 pp ✗ (+7.1) |
+| \|b\| ≤ $1k (%) | 51.5 | 51.2 | ✓ |
+| b < −$1k (%) | 12.0 | 12.3 | ✓ |
+
+- **Cause:** the inconsistency noted in §37.5. The target 14.8 comes from a
+  replica economy with A = 4.83, while the calibration asks for A = 2.92. In our
+  model the joint band is 12–13% at A ≈ 6 and about 22% at A = 2.92.
+- **Diagnostic** (`kmv_fd_fixedA.py`, `kmv_fd_fixedA.jsonl`): the replica with ρ
+  moved so that A stays at 2.92, all else KMV's:
+
+| replica grid | ρ (quarterly) | A | \|b\| and a ≤ $1k | \|b\| ≤ $1k | b < −$1k |
+|---|---|---|---|---|---|
+| 40 × 50 (KMV) | 0.01273 | 2.92 | 20.3 | 49.0 | 11.2 |
+| 80 × 50 | 0.01327 | 2.92 | 22.6 | 50.6 | 11.9 |
+| 160 × 100 | 0.01352 | 2.92 | 21.2 | 49.5 | 13.7 |
+
+- With wealth held fixed the band shares hardly depend on the grid, and S0 is
+  within 1.7 pp of the last row.
+- **Nothing was changed.** The target values are the user's decision (§36.6).
+  Options: (1) the last row, 21.2 / 49.5 / 13.7 (recommended: densest grid **and**
+  the wealth we calibrate to); (2) KMV's own grid, 20.3 / 49.0 / 11.2; (3) keep
+  14.8 / 51.5 / 12.0 and accept the miss.
+
 ---
 
 ## Open decisions (not yet settled)
 
+- **§37.7 (2026-12-24): stage 4 stopped before S1.** The joint band target
+  (14.8%) is inconsistent with A = 2.92. Options (1)–(3).
 - ~~§36.8 (2026-12-23): stage 4 stopped by the earnings check.~~ **Settled,
   §37.1:** A main, C alongside for S1 and S2; thresholds in §37.2.
 - ~~§36.5 (2026-12-23): before stage 4 of the two-asset step.~~ **Settled,
