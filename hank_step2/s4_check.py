@@ -1,6 +1,7 @@
 """
 Stop rules of stage 4 (DECISIONS Sec 37.2, 37.8). Exit code 3 = STOP.
-  own NAME          calibration criteria on the final steady state (after exact clearing) + markets
+  own NAME          calibration criteria on the final steady state (after exact clearing) + markets;
+                    S1 and S3: the three bands are only reported (Sec 37.10)
   swap NAME         markets only (S2 is not calibrated)
   verdict S1 S2     similar / different by the thresholds of 37.2, GE and PE (never stops)
   compare           conclusions of A and C (37.2): STOP if they differ
@@ -16,8 +17,9 @@ def own(n):
     rows += [(k, 100 * s[k], 100 * t[k] - 3, 100 * t[k] + 3) for k in ('near_b0_a0', 'near_b0', 'b_lt_m1000')]
     ok = True
     for k, v, lo, hi in rows:
-        good = lo <= v <= hi; ok &= good
-        print(f'  {n} {k:12s} {v:8.3f}  [{lo:.3f}, {hi:.3f}] {"ok" if good else "MISS"}')
+        good = lo <= v <= hi; free = k in t and k not in 'AB' and n[:2] in ('S1', 'S3'); ok &= good or free
+        print(f'  {n} {k:12s} {v:8.3f}  [{lo:.3f}, {hi:.3f}] {"ok" if good else "outside, reported only" if free else "MISS"}'
+              + (f'  deviation {v - (lo + hi) / 2:+.1f} pp' if k in t and k not in 'AB' else ''))
     return ok & swap(n)
 
 
@@ -37,8 +39,9 @@ def diffs(a, b):
 
 def verdict(a, b):
     for lab, n in (('GE', b), ('PE', b + '_pe')):
-        d = diffs(a, n); same = all(abs(v) < lim for v, lim in d.values())
-        print(f'  {a} -> {n} ({lab}):', {k: f'{v:+.2f} (limit {lim})' for k, (v, lim) in d.items()}, 'SIMILAR' if same else 'DIFFERENT')
+        base = a + '_pe' if lab == 'PE' and a.startswith('X_') else a             # check: both chains at S0's prices
+        d = diffs(base, n); same = all(abs(v) < lim for v, lim in d.values())
+        print(f'  {base} -> {n} ({lab}):', {k: f'{v:+.2f} (limit {lim})' for k, (v, lim) in d.items()}, 'SIMILAR' if same else 'DIFFERENT')
     return True
 
 

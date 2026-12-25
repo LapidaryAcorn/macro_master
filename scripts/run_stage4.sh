@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # DECISIONS Sec 37: stage 4, one process. Resumable: rerun after a power-off;
 # finished steps are skipped, calibrations and S2 continue from their .jsonl logs.
-#   bash scripts/run_stage4.sh all     S0 -> S1, S2 (A) -> S1_C, S2_C -> S3 (Sec 37.8)
+#   bash scripts/run_stage4.sh A       S0 -> S1, S2 (A) -> check at S0's parameters: X_US, X_PL (Sec 37.8, 37.10)
+#   bash scripts/run_stage4.sh C       S1_C, S2_C -> S3
 #   bash scripts/run_stage4.sh S0b     S0 on 160 a-points
 # s4_check.py ends the queue when a target, a market or the A-vs-C rule fails.
 # S0 of Sec 37.7 (old targets) stays in S0.*; the new one is S0t2.*
@@ -22,18 +23,20 @@ cal() {  # name chain na labour start...
 own() {  # calibration name, output name
     [ -e $O/$2.json ] || { say "own $2"; python -u hank_step2/s4_run.py own --cal $O/cal_$1.json --out $O/$2 >> logs/$2.log 2>&1; save "$2"; }
 }
-swap() {  # base, output
-    [ -e $O/$2.json ] || { say "swap $2"; python -u hank_step2/s4_run.py swap --base $O/$1 --chain $PL --out $O/$2 >> logs/$2.log 2>&1; save "$2"; }
+swap() {  # base, output, chain (Poland by default)
+    [ -e $O/$2.json ] || { say "swap $2"; python -u hank_step2/s4_run.py swap --base $O/$1 --chain ${3:-$PL} --out $O/$2 >> logs/$2.log 2>&1; save "$2"; }
 }
 chk() { say "check $*"; python -u hank_step2/s4_check.py "$@" >> logs/s4_check.log 2>&1 || { say "STOP: $* (logs/s4_check.log)"; exit 3; }; }
 trap 'r=$?; [ $r = 0 ] || say "ENDED code $r"' EXIT
 A="0.01366 0.03539 0.3783 0.01609 0.74"     # start = an evaluation of cal_S0.jsonl: rho kappa0 kappa2 wedge vchi
 C="0.01366 0.0585 0.3412 0.01655"
 case $1 in
-all)
+A)
     cal S0t2 kmv 80 ind $A; own S0t2 S0t2; chk own S0t2
     cal S1_A $US 80 ind $A; own S1_A S1; chk own S1
     swap S1 S2; chk swap S2; chk verdict S1 S2
+    swap S0t2 X_US $US; chk swap X_US; swap S0t2 X_PL; chk swap X_PL; chk verdict X_US X_PL ;;
+C)
     cal S1_C $US 80 union $C; own S1_C S1_C; chk own S1_C
     swap S1_C S2_C; chk swap S2_C; chk verdict S1_C S2_C; chk compare
     cal S3_A $PL 80 ind $A; own S3_A S3; chk own S3 ;;

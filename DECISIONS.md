@@ -6319,12 +6319,56 @@ Markets clear in both (steady state < 0.02%, goods market in the IRF < 0.1% of d
   (2) free κ₁ as a fifth parameter, a departure from KMV's formula; (3) a second
   start with the same targets.
 
+### 37.10 S1's misses accepted; the cross-check and its reading, fixed BEFORE S2 (2026-12-25)
+
+Decisions of the user on §37.9: option (1). Options (2) and (3) are not computed.
+
+- **Rule for S1 (A), S1 (C) and S3:** illiquid and liquid wealth keep their STOP
+  (2.92 ± 5%; 0.22–0.27). The three band shares are only reported, with their
+  deviation in pp. **This loosens the criterion after seeing the result of S1 (A).**
+  S1 (A): −4.6 / −2.7 / −3.5 pp.
+- **Order:** S2 (A) at S1's parameters → cross-check → S1 (C) → S2 (C) → S3.
+- **Cross-check:** the USA chain (`X_US`) and Poland's chain (`X_PL`), each with
+  exactly S0's parameters (`S0t2`), which meet every criterion. Version A.
+
+**Reading, fixed before S2 and the cross-check were computed:**
+
+- **The main verdict is the one at S1's parameters.** The cross-check is meant to
+  confirm it.
+- **If the verdicts at S1's and at S0's parameters differ, the conclusion is
+  "depends on the calibration"** and is described as such, without choosing the more
+  convenient one.
+- **The thresholds of §37.2 are unchanged:** direct effect < 5 pp, MPC < 2 pp,
+  elasticity of C < 10%, all three.
+- Computation (mine): general equilibrium decides, as in §37.2. Both economies of the
+  cross-check start from S0's technology, bonds, G and tax rate; each has its own
+  K, N, r_b. In partial equilibrium both face S0's prices and price paths. The
+  elasticity threshold is relative to the USA value.
+
+### 37.11 Criteria loosened after seeing results (table for the supplement)
+
+"Affects S1 vs S2?" = can the change alter the comparison of the two chains.
+
+| # | what | from | to | why | affects S1 vs S2? |
+|---|---|---|---|---|---|
+| 1 | annual moments of the quarterly chain (§35.4) | variances ± 5% | variances ± 7%, kurtoses ± 15%, fractions ± 5 pp; if missed, log/level n₁ = 9 is used anyway | missed by < 1 pp on one moment; the error comes from the number of points; 13 points raise the states from 135 to 195 | **Possibly, little.** Same rule for both; the errors are close (var Δ1 +6.6% USA, +5.9% Poland). Both chains miss the new kurtosis limit slightly (−15.7%, −15.6%). Check: n₁ = 13 in stage 5 |
+| 2 | hand-to-mouth targets (§36.6) | households exactly at b = 0, and b < 0 (10 / 20 / 15%) | shares within ± $1,000, values from KMV's model | the mass at exactly zero depends on the grid and on the solver | **Indirectly,** through S1's parameters, which both economies share. Check: exact-mass variant in stage 5 |
+| 3 | level variance of model earnings vs the chain (§37.1) | STOP if > 10% off | STOP lifted; the shortfall is reported | it is a property of KMV's model (their own scheme loses 36%); no single divisor removes it | **Possibly.** It compresses persistent risk in both, almost equally (38.1% USA, 37.3% Poland). Check: version C, no shortfall |
+| 4 | values of the band targets (§37.8) | 14.8 / 51.5 / 12.0 | 21.2 / 49.5 / 13.7 | the old values came from an economy with A = 4.83 instead of 2.92 | **Indirectly,** through S1's parameters |
+| 5 | liquid wealth (§37.8) | 0.26 ± 5% (0.247–0.273) | 0.22–0.27 | KMV obtain 0.23 with the same target | **No for version A:** S0 (0.252) and S1 (0.268) also meet the old range. C and S3: to be filled in |
+| 6 | the three bands in S1 and S3 (§37.10) | ± 3 pp, otherwise STOP | reported only | ± 3 pp looks unattainable on the USA chain (§37.9); four parameters, five targets | **Yes, possibly:** without it S2 would not exist, and S1's parameters come from an imperfect fit. Check: both chains at S0's parameters |
+
+- Nos. 1–3 were loosened before stage 4; no. 4 and 5 after S0; no. 6 after S1 (A).
+  All six were settled before any result of S2.
+- **Never changed:** the thresholds "similar / different" of §37.2, illiquid wealth
+  ± 5%, market clearing.
+
 ---
 
 ## Open decisions (not yet settled)
 
-- **§37.9 (2026-12-24): S1 (A) misses two band targets; stopped before S2.**
-  Options (1)–(3).
+- ~~§37.9 (2026-12-24): S1 (A) misses two band targets.~~ **Settled, §37.10:**
+  bands reported only for S1 and S3; cross-check at S0's parameters.
 - ~~§37.7 (2026-12-24): stage 4 stopped before S1.~~ **Settled, §37.8:** bands
   21.2 / 49.5 / 13.7, liquid wealth accepted at 0.22–0.27.
 - ~~§36.8 (2026-12-23): stage 4 stopped by the earnings check.~~ **Settled,
