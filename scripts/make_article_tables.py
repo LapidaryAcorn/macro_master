@@ -269,7 +269,7 @@ def t_verdict():
             c = []
             for x, y in (E[:2], E[2:]):
                 u, v = get(x, *k), get(y, *k)
-                diff = PH if None in (u, v) else f"${100 * (v / u - 1):+.1f}\\%$" if "elasticity_C" in k else f"${m * (v - u):+.1f}$"
+                diff = PH if None in (u, v) else f"${100 * (v / u - 1):+.1f}\\%$" if "elasticity_C" in k else f"${m * (v - u):+.2f}$"
                 c += [PH if z is None else f"${m * z:.{d}f}$" for z in (u, v)] + [diff]
             body.append(row(lab, *c, lim))
     write("verdict.tex", tabular("lccccccc", row("", *["USA", "Poland", "Diff."] * 2, "Similar if"), body,
