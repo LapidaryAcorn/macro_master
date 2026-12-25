@@ -6535,6 +6535,34 @@ Details (mine, also fixed before the results):
 
 ---
 
+### 37.17 Uncertainty: conditioning of the sandwich matrix (2026-12-25)
+
+λ₁, β₁, σ₁ **are nearly collinear**, in both countries, so the derivatives go along the
+principal directions, as decided in §37.16. No model result of the uncertainty step
+exists yet.
+
+| | Poland | USA |
+|---|---|---|
+| correlation λ₁–β₁ / λ₁–σ₁ / β₁–σ₁ | 0.993 / 0.969 / 0.988 | 0.994 / 0.955 / 0.974 |
+| correlation β₂–σ₂ | 0.976 | 0.917 |
+| condition number: correlation matrix / V | 8 294 / 31 432 | 2 623 / 21 510 |
+| relative SE, %: λ₁, β₁, σ₁ | 27.1, 40.0, 4.3 | 23.0, 33.1, 3.0 |
+| relative SE, %: λ₂, β₂, σ₂ | 7.6, 17.2, 4.9 | 4.4, 7.6, 2.5 |
+| share of the first direction in the trace of V (logs) | 94% | 95% |
+
+- The first direction is "λ₁, β₁ and σ₁ up together": more frequent, larger, faster-dying
+  z₁ shocks. Going +1 / −1 SD, β₁ is 5.07 / 2.28 (Poland) and 5.00 / 2.58 (USA). The three
+  parameters are weakly identified one by one, much better jointly.
+- **The size of the first direction depends on the finite-difference step** in the
+  derivatives of the moments. Step 0.02 (main, set in the committed script before the
+  results) against 0.05 (check): SD 0.51 → 0.55 for Poland, **0.40 → 0.27 for the USA**. The
+  direction itself hardly moves (cosine ≥ 0.99). The main step stays 0.02. Intervals with
+  the 0.05 matrix will be given as sensitivity; they need no new model runs, because
+  the six directional derivatives give the whole gradient.
+- Without detrending: first-direction SD 0.52 / 0.41, nearly the same.
+
+---
+
 ## Open decisions (not yet settled)
 
 - ~~§37.15 (2026-12-25): uncertainty of S2 − S1.~~ **Settled, §37.16:** cheaper version;
