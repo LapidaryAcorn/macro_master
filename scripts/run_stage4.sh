@@ -30,6 +30,7 @@ chk() { say "check $*"; python -u hank_step2/s4_check.py "$@" >> logs/s4_check.l
 trap 'r=$?; [ $r = 0 ] || say "ENDED code $r"' EXIT
 A="0.01366 0.03539 0.3783 0.01609 0.74"     # start = an evaluation of cal_S0.jsonl: rho kappa0 kappa2 wedge vchi
 C="0.01366 0.0585 0.3412 0.01655"
+main() {   # parsed whole before it runs, so that editing this file cannot disturb a running queue
 case $1 in
 A)
     cal S0t2 kmv 80 ind $A; own S0t2 S0t2; chk own S0t2
@@ -50,3 +51,5 @@ R) own S1_A S1_n13 "--chain ${Q:=output/qchain/chain}_usa_n13"; chk swap S1_n13;
 S0b) cal S0t2_na160 kmv 160 ind $A; own S0t2_na160 S0t2_na160; chk own S0t2_na160 ;;
 esac
 say "DONE $1"
+}
+main "$1"; exit
