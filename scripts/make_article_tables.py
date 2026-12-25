@@ -136,12 +136,17 @@ def t_chains():
 
 
 COLS = [("KMV (2018)", None), ("S0", "S0"), ("S1", "S1"), ("S2", "S2")]
-HEAD = row("", "KMV (2018)", "Our model, KMV chain (S0)", "United States (S1)", "Poland (S2)")
+HEAD = row("", "KMV (2018)", "Our model, KMV chain (S0)", "United States (S1)", "Poland (S2)", "S2 $-$ S1")
 
 
 def line(label, kmv, *q, m=1, d=1):
     v = [get(S[k], *q) for _, k in COLS[1:]]
-    return row(label, kmv, *[PH if x is None else f"${m * x:.{d}f}$" for x in v])
+    return row(label, kmv, *[PH if x is None else f"${m * x:.{d}f}$" for x in v], PH if None in v[1:] else f"${m * (v[2] - v[1]):+.{d}f}$")
+
+
+def claim():
+    v = [None if S[k] is None else 100 - get(S[k], "irf", "table7", "direct") for _, k in COLS[1:]]
+    return row(CLAIM, "81", *[PH if x is None else f"${x:.1f}$" for x in v], PH if None in v[1:] else f"${v[2] - v[1]:+.1f}$")
 
 
 def t_headline():
@@ -162,8 +167,8 @@ def t_headline():
             line(r"Illiquid wealth, Gini", f"{k['illg']}", "stats", "illiquid", "gini", d=2),
             r"\midrule",
             line("Elasticity of $C$", f"${k['eC']}$", "irf", "elasticity_C", d=2),
-            line(r"Direct effect (\%)", f"{k['rb']}", "irf", "table7", "direct")]
-    write("headline.tex", tabular("lcccc", HEAD, body), "KMV (2018) Tables 5 and 7; output/twoasset/S0-S2.json")
+            line(r"Direct effect (\%)", f"{k['rb']}", "irf", "table7", "direct"), claim()]
+    write("headline.tex", noted(tabular("lccccc", HEAD, body), [NOTE]), "KMV (2018) Tables 5 and 7; output/twoasset/S0-S2.json")
 
 
 def t_decomposition():
@@ -173,12 +178,12 @@ def t_decomposition():
             line("Elasticity of $I$", f"${k['eI']}$", "irf", "elasticity_I", d=2),
             line("Elasticity of $C$", f"${k['eC']}$", "irf", "elasticity_C", d=2),
             line("Partial-equilibrium elasticity of $C$", f"${k['eCd']}$", "irf", "elasticity_C_direct", d=2),
-            r"\midrule", r"\multicolumn{5}{l}{\emph{Share of the change in $C$ (\%)}} \\",
+            r"\midrule", r"\multicolumn{6}{l}{\emph{Share of the change in $C$ (\%)}} \\",
             line(r"Direct effect: $r^b$", f"{k['rb']}", "irf", "table7", "direct", d=0),
             line(r"Indirect effect: $w$ and profits", f"{k['w']}", "irf", "table7", "w", d=0),
             line(r"Indirect effect: $T$", f"{k['T']}", "irf", "table7", "T", d=0),
-            line(r"Indirect effect: $r^a$ and $q$", f"${k['ra']}$", "irf", "table7", "ra_q", d=0)]
-    write("decomposition.tex", tabular("lcccc", HEAD, body), "KMV (2018) Table 7, column 1; output/twoasset/S0-S2.json (averages over year 1)")
+            line(r"Indirect effect: $r^a$ and $q$", f"${k['ra']}$", "irf", "table7", "ra_q", d=0), claim()]
+    write("decomposition.tex", noted(tabular("lccccc", HEAD, body), [NOTE]), "KMV (2018) Table 7, column 1; output/twoasset/S0-S2.json (averages over year 1)")
 
 
 def jsonl(name):
@@ -253,28 +258,68 @@ def t_loosened():
                                   [x for r in R for x in (row(*r), r"\addlinespace")][:-1]), "DECISIONS.md 37.11")
 
 
+CLAIM = r"Indirect effects (\%)$^{\dagger}$"
+NOTE = (r"\item $^{\dagger}$ 100 minus the direct effect. That it exceeds 50\% is KMV's main claim (81\% in their Table 7). "
+        r"The row was added after the results were known; it is \emph{not} a criterion fixed in advance.")
+J = lambda n: load(os.path.join(TWO, n + ".json"))
+Q3 = [(r"Quarterly MPC (\%)", ("stats", "mpc500"), 100, 1, 2), (r"Direct effect (\%)", ("irf", "table7", "direct"), 1, 1, 5), ("Elasticity of $C$", ("irf", "elasticity_C"), 1, 2, 10)]
+noted = lambda t, items: [r"\begin{threeparttable}"] + t + [r"\begin{tablenotes}\footnotesize", *items, r"\end{tablenotes}", r"\end{threeparttable}"]
+
+
 def t_verdict():
-    """S1 vs S2 in A and C, and the cross-check at S0's parameters; thresholds of DECISIONS 37.2."""
+    """S1 vs S2 in A and C, and the cross-check at S0's parameters: differences, their
+    direction, and the verdict by the thresholds of DECISIONS 37.2."""
     blocks = [("Version A, parameters of S1 (main)", "S1", "S2", "S1", "S2_pe"),
               ("Version A, parameters of S0 (cross-check)", "X_US", "X_PL", "X_US_pe", "X_PL_pe"),
               ("Version C, parameters of S1 in C", "S1_C", "S2_C", "S1_C", "S2_C_pe")]
-    J = lambda n: load(os.path.join(TWO, n + ".json"))
-    q = [(r"Quarterly MPC (\%)", ("stats", "mpc500"), 100, 1, r"$<2$ pp"), (r"Direct effect (\%)", ("irf", "table7", "direct"), 1, 1, r"$<5$ pp"),
-         ("Elasticity of $C$", ("irf", "elasticity_C"), 1, 2, r"$<10\%$")]
     body = []
-    for t, a, b, ap, bp in blocks:
-        body += [r"\addlinespace"] * bool(body) + [rf"\multicolumn{{8}}{{l}}{{\emph{{{t}}}}} \\"]
-        E = [J(n) for n in (a, b, ap, bp)]
-        for lab, k, m, d, lim in q:
-            c = []
-            for x, y in (E[:2], E[2:]):
-                u, v = get(x, *k), get(y, *k)
-                diff = PH if None in (u, v) else f"${100 * (v / u - 1):+.1f}\\%$" if "elasticity_C" in k else f"${m * (v - u):+.2f}$"
-                c += [PH if z is None else f"${m * z:.{d}f}$" for z in (u, v)] + [diff]
-            body.append(row(lab, *c, lim))
-    write("verdict.tex", tabular("lccccccc", row("", *["USA", "Poland", "Diff."] * 2, "Similar if"), body,
-                                 [r" & \multicolumn{3}{c}{General equilibrium} & \multicolumn{3}{c}{Partial equilibrium} & \\", r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}"]),
+    for t, *names in blocks:
+        body += [r"\midrule"] * bool(body) + [rf"\multicolumn{{9}}{{l}}{{\emph{{{t}}}}} \\"]
+        E = [J(n) for n in names]; ok = [None not in E[:2], None not in E[2:]]; same = [True, True]
+        for lab, k, m, d, lim in Q3:
+            c, sg = [], set()
+            for h, (x, y) in enumerate((E[:2], E[2:])):
+                u, v = get(x, *k), get(y, *k); el = "elasticity_C" in k
+                diff = None if None in (u, v) else 100 * (v / u - 1) if el else m * (v - u)
+                c += [PH if z is None else f"${m * z:.{d}f}$" for z in (u, v)] + [PH if diff is None else f"${diff:+.1f}\\%$" if el else f"${diff:+.2f}$"]
+                if diff is not None:
+                    same[h] &= abs(diff) < lim; sg.add(diff > 0)
+            word = PH if not sg else "mixed" if len(sg) > 1 else ("higher" if sg == {True} else "lower") if "elasticity_C" not in k else ("stronger" if sg == {True} else "weaker")
+            body.append(row(lab, *c, word, rf"$<{lim}\%$" if "elasticity_C" in k else f"$<{lim}$ pp"))
+        two = [PH if not o else r"\textbf{similar}" if q else r"\textbf{different}" for o, q in zip(ok, same)]
+        body.append(row("Verdict", *[rf"\multicolumn{{3}}{{c}}{{{w}}}" for w in two], "", "all three"))
+        c = []
+        for x, y in (E[:2], E[2:]):
+            u, v = (None if z is None else 100 - get(z, "irf", "table7", "direct") for z in (x, y))
+            c += [PH if z is None else f"${z:.1f}$" for z in (u, v)] + [PH if None in (u, v) else f"${v - u:+.2f}$"]
+        body.append(row(CLAIM, *c, "", r"($>50$)"))
+    write("verdict.tex", noted(tabular("lcccccccc", row("", *["USA", "Poland", "Diff."] * 2, "Poland is", "Similar if"), body,
+                                 [r" & \multicolumn{3}{c}{General equilibrium} & \multicolumn{3}{c}{Partial equilibrium} & & \\", r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}"]),
+                               [r"\item The thresholds were fixed before the results. Differences: pp, for the elasticity \% of the US value.", NOTE]),
           "output/twoasset/{S1,S2,S2_pe,X_US,X_PL,X_US_pe,X_PL_pe,S1_C,S2_C,S2_C_pe}.json; thresholds fixed in DECISIONS 37.2")
+
+
+def t_shocks():
+    """S2 - S1 split into z1, z2 and the interaction (DECISIONS 37.14)."""
+    E = [J(n) for n in ("S1", "D_z1", "D_z2", "S2")]; body = []
+    for lab, k, m, d, _ in Q3 + [(r"$|b| \le \$1{,}000$ (\%)", ("stats", "near_b0"), 100, 1, 0), (r"$b < -\$1{,}000$ (\%)", ("stats", "b_lt_m1000"), 100, 1, 0)]:
+        v = [get(x, *k) for x in E]; f2 = lambda x: f"${m * x:+.2f}$"
+        dif = [PH] * 4 if None in v else [f2(v[3] - v[0]), f2(v[1] - v[0]), f2(v[2] - v[0]), f2(v[3] - v[1] - v[2] + v[0])]
+        body.append(row(lab, *[PH if x is None else f"${m * x:.{d}f}$" for x in (v[0], v[3])], *dif))
+    write("shocks.tex", tabular("lcccccc", row("", "USA (S1)", "Poland (S2)", "Difference", "$z_1$ only", "$z_2$ only", "Interaction"), body),
+          "output/twoasset/{S1,D_z1,D_z2,S2}.json (version A, parameters of S1, general equilibrium)")
+
+
+def t_method():
+    """Method against country at S0's parameters (DECISIONS 37.14)."""
+    E = [J(n) for n in ("S0t2", "X_KMV9", "X_US", "X_PL")]; body = []
+    for lab, k, m, d, _ in Q3 + [(r"$|b|, a \le \$1{,}000$ (\%)", ("stats", "near_b0_a0"), 100, 1, 0), (r"$|b| \le \$1{,}000$ (\%)", ("stats", "near_b0"), 100, 1, 0),
+                                 (r"$b < -\$1{,}000$ (\%)", ("stats", "b_lt_m1000"), 100, 1, 0)]:
+        v = [get(x, *k) for x in E]
+        body.append(row(lab, *[PH if x is None else f"${m * x:.{d}f}$" for x in v], *[PH if None in (a, b) else f"${m * (b - a):+.2f}$" for a, b in zip(v, v[1:])]))
+    write("method.tex", tabular("lccccccc", row("", "KMV chain", "KMV process,", "USA", "Poland", "Chain", "Process", "Country"), body,
+                                [row("", "(published)", "our rule", "", "", r"\multicolumn{3}{c}{Change due to}"), r"\cmidrule(lr){6-8}"]),
+          "output/twoasset/{S0t2,X_KMV9,X_US,X_PL}.json (version A, parameters of S0, general equilibrium)")
 
 
 def fig_irf():
@@ -306,5 +351,5 @@ def fig_irf():
 
 
 if __name__ == "__main__":
-    for t in (t_params, t_fit, t_chains, t_calibration, t_earnings, t_divisor, t_bands, t_loosened, t_verdict, t_headline, t_decomposition, fig_irf):
+    for t in (t_params, t_fit, t_chains, t_calibration, t_earnings, t_divisor, t_bands, t_loosened, t_verdict, t_shocks, t_method, t_headline, t_decomposition, fig_irf):
         t()

@@ -6470,10 +6470,37 @@ difference around the 2 pp threshold. The decision was taken after seeing A and 
   a grid 160 points. The question is whether the differences keep their sign and size;
   the thresholds of §37.2 are reported alongside.
 
+### 37.15 Uncertainty of S2 − S1: time estimate, waiting for the user's OK (2026-12-25)
+
+Nothing computed yet. Times measured on S1 and S2 (one process, 80 a-points).
+
+| step | time |
+|---|---|
+| sandwich for Poland and the USA, exact integral (800k panels, 100 seeds) | ≈ 15 min |
+| one draw: S1 (ρ re-cleared, κ and wedge kept) ≈ 55 min + S2 in GE ≈ 60 min | ≈ 1 h 55 |
+| **full version, 10–20 draws per country** | **≈ 19–38 h** |
+| the same with S1 recalibrated in every draw (+ 2 h 10 each) | ≈ 41–82 h |
+| **cheaper version (proposed)** | **≈ 9–10 h** |
+
+- **Cheaper version (delta method):** derivatives of the difference in MPC and in the direct
+  effect with respect to the 6 parameters of each country, one-sided, step = one standard
+  error along the principal directions of the sandwich covariance; 40 a-points.
+  USA: 6 × (S1 + S2); Poland: 6 × S2; plus the base pair. Interval = delta method on the
+  40-point derivatives, centred on the 80-point differences.
+- **Limits of the cheaper version:** linear, and the derivatives come from a coarser grid. The
+  interval covers the process parameters only, not the discretisation, the calibration or
+  the choice of version.
+- **USA covariance of the targets:** KMV publish no standard errors for the SSA moments.
+  Proposal: the relative year-to-year covariance of the same GRID statistics for the USA
+  (22 years, detrended), applied to KMV's target values. This is an assumption. For Poland:
+  the GRID covariance over years, as in §32.3.
+
 ---
 
 ## Open decisions (not yet settled)
 
+- **§37.15 (2026-12-25):** uncertainty of S2 − S1: full or cheaper version, and the USA
+  covariance.
 - ~~§37.13 (2026-12-25): A "similar", C "different".~~ **Settled, §37.14:** no separate
   divisors; "depends on the version and on the calibration"; S3 runs.
 - ~~§37.9 (2026-12-24): S1 (A) misses two band targets.~~ **Settled, §37.10:**
