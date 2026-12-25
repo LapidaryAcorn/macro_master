@@ -234,6 +234,49 @@ def t_bands():
                                                 "$b=0$, $a=0$", "$b=0$, $a>0$"), body), "output/twoasset/kmv_fd.json (hank_step2/kmv_fd.py); shares in %")
 
 
+def t_loosened():
+    """Supplement: criteria loosened after seeing results (text of DECISIONS 37.11)."""
+    L = r"\raggedright\arraybackslash "
+    R = [("Annual moments of the quarterly chain", r"variances $\pm5\%$", r"variances $\pm7\%$, kurtoses $\pm15\%$, fractions $\pm5$ pp; 9 points used even if missed",
+          "missed by less than 1 pp on one moment; 13 points raise the states from 135 to 195", "Possibly, little: same rule for both, similar errors"),
+         ("Hand-to-mouth targets", "households exactly at $b=0$, and $b<0$", r"shares within $\pm\$1{,}000$, values from KMV's model",
+          "the mass at exactly zero depends on the grid and the solver", "Indirectly, through the common parameters of S1"),
+         ("Level variance of model earnings", r"stop if more than 10\% off the chain", "shortfall reported", "a property of KMV's model; no single divisor removes it",
+          "Possibly: persistent risk is compressed in both, almost equally. Version C has no shortfall"),
+         ("Values of the band targets", "14.8 / 51.5 / 12.0", "21.2 / 49.5 / 13.7", "the old values came from an economy with illiquid wealth of 4.83 instead of 2.92 annual GDP",
+          "Indirectly, through the common parameters of S1"),
+         ("Liquid wealth / annual GDP", r"$0.26 \pm 5\%$", "0.22--0.27", "KMV obtain 0.23 with the same target", r"\ph{version A: no, S0 and S1 also meet the old range; C and S3: check}"),
+         ("Three band shares in S1 and S3", r"$\pm3$ pp, otherwise stop", "deviation reported", r"$\pm3$ pp looks unattainable on the US chain; four parameters, five targets",
+          "Yes, possibly: S1's parameters come from an imperfect fit. Check: both chains at the parameters of S0")]
+    w = lambda x: rf">{{{L}}}p{{{x}\linewidth}}"
+    write("loosened.tex", tabular("".join(map(w, (.16, .15, .19, .21, .19))), row("Criterion", "From", "To", "Reason", "Affects S1 vs S2?"),
+                                  [x for r in R for x in (row(*r), r"\addlinespace")][:-1]), "DECISIONS.md 37.11")
+
+
+def t_verdict():
+    """S1 vs S2 in A and C, and the cross-check at S0's parameters; thresholds of DECISIONS 37.2."""
+    blocks = [("Version A, parameters of S1 (main)", "S1", "S2", "S1", "S2_pe"),
+              ("Version A, parameters of S0 (cross-check)", "X_US", "X_PL", "X_US_pe", "X_PL_pe"),
+              ("Version C, parameters of S1 in C", "S1_C", "S2_C", "S1_C", "S2_C_pe")]
+    J = lambda n: load(os.path.join(TWO, n + ".json"))
+    q = [(r"Quarterly MPC (\%)", ("stats", "mpc500"), 100, 1, r"$<2$ pp"), (r"Direct effect (\%)", ("irf", "table7", "direct"), 1, 1, r"$<5$ pp"),
+         ("Elasticity of $C$", ("irf", "elasticity_C"), 1, 2, r"$<10\%$")]
+    body = []
+    for t, a, b, ap, bp in blocks:
+        body += [r"\addlinespace"] * bool(body) + [rf"\multicolumn{{8}}{{l}}{{\emph{{{t}}}}} \\"]
+        E = [J(n) for n in (a, b, ap, bp)]
+        for lab, k, m, d, lim in q:
+            c = []
+            for x, y in (E[:2], E[2:]):
+                u, v = get(x, *k), get(y, *k)
+                diff = PH if None in (u, v) else f"${100 * (v / u - 1):+.1f}\\%$" if "elasticity_C" in k else f"${m * (v - u):+.1f}$"
+                c += [PH if z is None else f"${m * z:.{d}f}$" for z in (u, v)] + [diff]
+            body.append(row(lab, *c, lim))
+    write("verdict.tex", tabular("lccccccc", row("", *["USA", "Poland", "Diff."] * 2, "Similar if"), body,
+                                 [r" & \multicolumn{3}{c}{General equilibrium} & \multicolumn{3}{c}{Partial equilibrium} & \\", r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}"]),
+          "output/twoasset/{S1,S2,S2_pe,X_US,X_PL,X_US_pe,X_PL_pe,S1_C,S2_C,S2_C_pe}.json; thresholds fixed in DECISIONS 37.2")
+
+
 def fig_irf():
     """IRF to KMV's shock: small multiples, one line per economy (dataviz palette slots 1-3)."""
     runs = [(k, lab, c, ls) for k, lab, c, ls in (("S0", "KMV chain (S0)", "#7a7a75", "--"), ("S1", "United States (S1)", "#2a78d6", "-"),
@@ -263,5 +306,5 @@ def fig_irf():
 
 
 if __name__ == "__main__":
-    for t in (t_params, t_fit, t_chains, t_calibration, t_earnings, t_divisor, t_bands, t_headline, t_decomposition, fig_irf):
+    for t in (t_params, t_fit, t_chains, t_calibration, t_earnings, t_divisor, t_bands, t_loosened, t_verdict, t_headline, t_decomposition, fig_irf):
         t()
