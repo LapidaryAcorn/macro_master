@@ -6363,6 +6363,37 @@ Decisions of the user on §37.9: option (1). Options (2) and (3) are not compute
 - **Never changed:** the thresholds "similar / different" of §37.2, illiquid wealth
   ± 5%, market clearing.
 
+### 37.12 S2 (A) and the cross-check: the verdict depends on the calibration (2026-12-25)
+
+USA against Poland, version A, general equilibrium (decides, §37.2):
+
+| | USA, S1's parameters (S1) | Poland (S2) | diff. | USA, S0's parameters (`X_US`) | Poland (`X_PL`) | diff. | similar if |
+|---|---|---|---|---|---|---|---|
+| MPC (%) | 15.27 | 13.31 | **−1.96** | 11.09 | 8.82 | **−2.27** | < 2 pp |
+| direct effect (%) | 26.8 | 30.9 | +4.07 | 36.8 | 41.7 | +4.95 | < 5 pp |
+| elasticity of C | −2.58 | −2.48 | −3.7% | −2.49 | −2.50 | +0.3% | < 10% |
+| **verdict** | | | **similar** | | | **different** | |
+
+Partial equilibrium: S1's parameters −2.08 pp / +3.19 pp / −2.4% → **different**;
+S0's parameters −2.18 / +4.23 / −1.2% → **different**. All markets clear.
+
+- **Conclusion by the rule of §37.10: "depends on the calibration".** The main verdict is
+  "similar", the cross-check does not confirm it.
+- **The main verdict rests on 0.04 pp of the MPC,** less than the numerical
+  precision we can claim (one a grid, linear IRF). Partial equilibrium at the same
+  parameters already falls on the other side. Only the MPC crosses its threshold
+  anywhere; the direct effect comes within 0.05 pp of its own in the cross-check.
+- **The size and sign of the differences do not depend on the calibration:** in all four
+  comparisons Poland has a lower MPC (by 2.0–2.3 pp) and a larger direct effect
+  (by 3.2–4.9 pp), and almost the same elasticity of C.
+- **Where it comes from:** fewer households near b = 0. |b| ≤ $1k: 46.7 → 40.2% at S1's
+  parameters, 31.5 → 24.2% at S0's; b < −$1k: 10.1 → 13.8% and 28.0 → 33.5%.
+- **At S0's parameters both economies are far from KMV's hand-to-mouth shares**
+  (|b| ≤ $1k 31.5 and 24.2% against 49.5%): S0's parameters fit the KMV chain only.
+  The KMV chain → USA chain step (MPC 17.7 → 11.1) is larger than USA → Poland.
+- S1 (C), S2 (C) and S3 continue, as decided. The rule for A vs C compares the main
+  verdicts (S1's parameters).
+
 ---
 
 ## Open decisions (not yet settled)
