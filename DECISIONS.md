@@ -6495,12 +6495,50 @@ Nothing computed yet. Times measured on S1 and S2 (one process, 80 a-points).
   (22 years, detrended), applied to KMV's target values. This is an assumption. For Poland:
   the GRID covariance over years, as in §32.3.
 
+### 37.16 Uncertainty: cheaper version approved; reading fixed BEFORE the results (2026-12-25)
+
+User's decision: the cheaper version of §37.15, after the current queue, one process,
+with checkpoints, including the assumption for the USA.
+
+**Fixed now, before any result of the uncertainty step:**
+
+- **Two 95% intervals** for Poland − USA (MPC, direct effect, elasticity of C):
+  - (a) uncertainty on Poland's side only;
+  - (b) Poland + USA, the USA with the assumption on GRID year-to-year variability.
+    **(b) is the main one in the thesis.**
+  - **The covariance between Poland and the USA is set to zero.** The two sets of targets
+    come from different countries, sources and years.
+- **Reading:** if interval (b) for the MPC difference contains 0, we write "we do not
+  distinguish Poland from the USA"; if not, "the MPC in Poland is lower". The same for
+  the direct effect ("the direct effect in Poland is larger").
+- **Conditioning:** the sandwich matrix is checked; if λ₁, β₁, σ₁ are nearly collinear, the
+  derivatives are taken along the principal directions of the matrix.
+- **Linearity check:** for the direction that changes the MPC most, the full model at +1 and
+  −1 standard deviation. If it differs from the linear prediction by more than 25%,
+  report it and do not give the interval as final.
+- **To be stated with the intervals:** they do not cover the calibration, the choice of
+  version, or the discretisation error.
+
+Details (mine, also fixed before the results):
+
+- Version A, S1's parameters, general equilibrium. A direction on the USA side changes both
+  S1 (ρ and the disutility of labour re-cleared, κ and wedge kept) and S2 (which takes S1's
+  parameters); a direction on Poland's side changes S2 only.
+- Covariance of the targets: deviations of the annual GRID statistics from linear trends,
+  years treated as independent, for both countries; for the USA the relative deviations
+  are applied to KMV's target values. Without detrending = sensitivity, same derivatives.
+- Derivatives: 40 a-points, one-sided, +1 standard deviation. Linearity check: 80 a-points
+  (which also tests the coarser grid), against the 40-point derivative. The rule applies to
+  the difference in the MPC, to each of the two points.
+- Noise check: Poland's base chain rebuilt with another simulation seed, 40 a-points.
+- Intervals centred on the 80-point differences, normal approximation (± 1.96).
+
 ---
 
 ## Open decisions (not yet settled)
 
-- **§37.15 (2026-12-25):** uncertainty of S2 − S1: full or cheaper version, and the USA
-  covariance.
+- ~~§37.15 (2026-12-25): uncertainty of S2 − S1.~~ **Settled, §37.16:** cheaper version;
+  reading fixed before the results.
 - ~~§37.13 (2026-12-25): A "similar", C "different".~~ **Settled, §37.14:** no separate
   divisors; "depends on the version and on the calibration"; S3 runs.
 - ~~§37.9 (2026-12-24): S1 (A) misses two band targets.~~ **Settled, §37.10:**
