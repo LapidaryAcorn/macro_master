@@ -6355,7 +6355,7 @@ Decisions of the user on §37.9: option (1). Options (2) and (3) are not compute
 | 2 | hand-to-mouth targets (§36.6) | households exactly at b = 0, and b < 0 (10 / 20 / 15%) | shares within ± $1,000, values from KMV's model | the mass at exactly zero depends on the grid and on the solver | **Indirectly,** through S1's parameters, which both economies share. Check: exact-mass variant in stage 5 |
 | 3 | level variance of model earnings vs the chain (§37.1) | STOP if > 10% off | STOP lifted; the shortfall is reported | it is a property of KMV's model (their own scheme loses 36%); no single divisor removes it | **Possibly.** It compresses persistent risk in both, almost equally (38.1% USA, 37.3% Poland). Check: version C, no shortfall |
 | 4 | values of the band targets (§37.8) | 14.8 / 51.5 / 12.0 | 21.2 / 49.5 / 13.7 | the old values came from an economy with A = 4.83 instead of 2.92 | **Indirectly,** through S1's parameters |
-| 5 | liquid wealth (§37.8) | 0.26 ± 5% (0.247–0.273) | 0.22–0.27 | KMV obtain 0.23 with the same target | **No for version A:** S0 (0.252) and S1 (0.268) also meet the old range. C and S3: to be filled in |
+| 5 | liquid wealth (§37.8) | 0.26 ± 5% (0.247–0.273) | 0.22–0.27 | KMV obtain 0.23 with the same target | **No:** S0 (0.252) and S1 (0.268) also meet the old range; so does S1 in version C (0.265). S3: to be filled in |
 | 6 | the three bands in S1 and S3 (§37.10) | ± 3 pp, otherwise STOP | reported only | ± 3 pp looks unattainable on the USA chain (§37.9); four parameters, five targets | **Yes, possibly:** without it S2 would not exist, and S1's parameters come from an imperfect fit. Check: both chains at S0's parameters |
 
 - Nos. 1–3 were loosened before stage 4; no. 4 and 5 after S0; no. 6 after S1 (A).
@@ -6394,10 +6394,42 @@ S0's parameters −2.18 / +4.23 / −1.2% → **different**. All markets clear.
 - S1 (C), S2 (C) and S3 continue, as decided. The rule for A vs C compares the main
   verdicts (S1's parameters).
 
+### 37.13 Version C: "different". A and C disagree: STOP before S3 (2026-12-25)
+
+| general equilibrium | USA (S1) | Poland (S2) | diff. A | USA (S1_C) | Poland (S2_C) | diff. C | similar if |
+|---|---|---|---|---|---|---|---|
+| MPC (%) | 15.27 | 13.31 | **−1.96** | 17.34 | 15.02 | **−2.32** | < 2 pp |
+| direct effect (%) | 26.8 | 30.9 | +4.07 | 20.2 | 23.9 | +3.66 | < 5 pp |
+| elasticity of C | −2.58 | −2.48 | −3.7% | −2.87 | −2.71 | −5.8% | < 10% |
+| **verdict** | | | **similar** | | | **different** | |
+
+Partial equilibrium in C: −2.41 pp / +2.95 pp / −3.8% → different.
+
+- **Stop rule of §37.1 / §37.2 binds:** the verdicts differ. No quantity has opposite signs.
+  S3 was not started.
+- **The disagreement is one of 0.36 pp in the MPC around the threshold,** not of direction.
+  In all six comparisons (A, C, cross-check; GE and PE) Poland has a lower MPC (2.0–2.4 pp),
+  a larger direct effect (3.0–4.9 pp) and an elasticity of C within 6%. Relative to the
+  USA's MPC: −12.8% (A), −13.4% (C), −20.4% (cross-check).
+- **Calibration of S1 (C):** A 2.92, B 0.265 (both in range); bands −7.2 / −1.3 / −4.5 pp
+  from the targets (reported only). The optimizer reached its iteration limit, and κ₀ =
+  0.0013 is close to its lower bound 0.001, i.e. practically no linear adjustment cost.
+  Markets clear.
+- **Earnings on the final parameters** (S0, S1, S2 of version A, 80 a-points; replaces the
+  numbers of §37.3 and §37.6 in the tables): shortfall of the level variance KMV 37.6%, USA
+  37.0%, Poland 36.2%. Difference USA − Poland 0.8 pp, as before. Hours response to z₁ /
+  z₂ in the cross-section: 0.42 / 0.09, 0.44 / 0.10, 0.44 / 0.10.
+- **Separate divisors for z₁ and z₂** were to be considered at this point. C has no division
+  at all and gives the same direction and nearly the same size as A, so the division does
+  not drive the difference. A further divisor could move the MPC across the threshold but
+  would not add information. Not computed.
+
 ---
 
 ## Open decisions (not yet settled)
 
+- **§37.13 (2026-12-25): A "similar", C "different"; stopped before S3.** Separate divisors
+  or not; whether S3 (A) runs.
 - ~~§37.9 (2026-12-24): S1 (A) misses two band targets.~~ **Settled, §37.10:**
   bands reported only for S1 and S3; cross-check at S0's parameters.
 - ~~§37.7 (2026-12-24): stage 4 stopped before S1.~~ **Settled, §37.8:** bands

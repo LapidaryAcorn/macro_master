@@ -245,7 +245,7 @@ def t_loosened():
           "Possibly: persistent risk is compressed in both, almost equally. Version C has no shortfall"),
          ("Values of the band targets", "14.8 / 51.5 / 12.0", "21.2 / 49.5 / 13.7", "the old values came from an economy with illiquid wealth of 4.83 instead of 2.92 annual GDP",
           "Indirectly, through the common parameters of S1"),
-         ("Liquid wealth / annual GDP", r"$0.26 \pm 5\%$", "0.22--0.27", "KMV obtain 0.23 with the same target", r"\ph{version A: no, S0 and S1 also meet the old range; C and S3: check}"),
+         ("Liquid wealth / annual GDP", r"$0.26 \pm 5\%$", "0.22--0.27", "KMV obtain 0.23 with the same target", r"No: S0 and S1 (versions A and C) also meet the old range \ph{S3: check}"),
          ("Three band shares in S1 and S3", r"$\pm3$ pp, otherwise stop", "deviation reported", r"$\pm3$ pp looks unattainable on the US chain; four parameters, five targets",
           "Yes, possibly: S1's parameters come from an imperfect fit. Check: both chains at the parameters of S0")]
     w = lambda x: rf">{{{L}}}p{{{x}\linewidth}}"
