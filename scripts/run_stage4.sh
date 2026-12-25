@@ -48,6 +48,22 @@ D) # Sec 37.14: decompositions (general equilibrium only), then stage 5
     swap S0t2 X_KMV9 ${Q}_kmvproc_n9 $G; chk swap X_KMV9 ;;
 R) own S1_A S1_n13 "--chain ${Q:=output/qchain/chain}_usa_n13"; chk swap S1_n13; swap S1_n13 S2_n13 ${Q}_c_n13 --ge-only; chk swap S2_n13
     own S1_A S1_na160 "--na 160"; chk swap S1_na160; swap S1_na160 S2_na160 $PL --ge-only; chk swap S2_na160 ;;
+U) # Sec 37.16: uncertainty of S2 - S1. U_* on 40 a-points (derivatives), L_* on 80 (linearity)
+    Q=output/qchain/chain_u; G=--ge-only
+    [ -e ${Q}_plseed/z2_grid.txt ] || python -u scripts/qchain_uncertainty.py >> logs/qchain_uncertainty.log 2>&1
+    own S1_A U_S1 "--na 40"; swap U_S1 U_S2 $PL $G; swap U_S1 U_plseed ${Q}_plseed $G
+    for i in 0 1 2 3 4 5; do swap U_S1 U_pl$i ${Q}_pl${i}p $G; done
+    for i in 0 1 2 3 4 5; do own S1_A U_S1us$i "--na 40 --chain ${Q}_us${i}p"; swap U_S1us$i U_S2us$i $PL $G; done
+    read c i <<< "$(python hank_step2/s4_uncertainty.py pick | tr -d '\r')"; say "largest direction: $c $i"
+    for s in p m; do
+        if [ $c = pl ]; then swap S1 L_pl$i$s ${Q}_pl$i$s $G
+        else own S1_A L_S1us$i$s "--chain ${Q}_us$i$s"; swap L_S1us$i$s L_S2us$i$s $PL $G; fi
+    done
+    for n in U_S1 U_S2 U_plseed U_pl{0..5} U_S1us{0..5} U_S2us{0..5} $(cd $O; ls L_*.json | sed 's/.json//'); do chk swap $n; done
+    python hank_step2/s4_uncertainty.py report > logs/uncertainty_report.log 2>&1 || say "LINEARITY > 25% or error: logs/uncertainty_report.log"
+    git add output/uncertainty output/qchain; git commit -q -m "Sec 37.16: uncertainty of S2 - S1
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>" && git push -q || say "push failed" ;;
 S0b) cal S0t2_na160 kmv 160 ind $A; own S0t2_na160 S0t2_na160; chk own S0t2_na160 ;;
 esac
 say "DONE $1"
