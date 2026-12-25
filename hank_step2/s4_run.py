@@ -11,6 +11,8 @@ by the household (union), chain not divided.
            python hank_step2/s4_run.py swap --base output/twoasset/S1 --chain output/qchain/chain_c_n9 --out output/twoasset/S2
          writes <out>.json (general equilibrium: K, N, rb clear the markets) and
          <out>_pe.json (prices and price paths of the base)
+  Sec 37.14: own --chain/--na = parameters of the calibration on another chain or a grid (rho and
+  vchi re-cleared, kappa and wedge kept); swap --ge-only skips the partial-equilibrium part.
 Steady states are kept in <out>_ss.pkl, GE iterations in <out>_ge.jsonl: rerun to resume.
 """
 import argparse, json, os, pickle, sys, time
@@ -99,9 +101,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('mode', choices=['own', 'swap']); ap.add_argument('--out', required=True)
     ap.add_argument('--cal'); ap.add_argument('--base'); ap.add_argument('--chain'); ap.add_argument('--T', type=int, default=300)
+    ap.add_argument('--na', type=int, help='own: another a grid'); ap.add_argument('--ge-only', action='store_true', help='swap: no partial equilibrium')
     a = ap.parse_args(); t = time.time()
     if a.mode == 'own':
-        cal = json.load(open(a.cal)); x, na, name = cal['x'], cal.get('na', 40), cal.get('chain', 'kmv'); ind = 'vchi' in x
+        cal = json.load(open(a.cal)); x, na, name = cal['x'], a.na or cal.get('na', 40), a.chain or cal.get('chain', 'kmv'); ind = 'vchi' in x
         ge, p, s, x = cached(a.out + '_ss.pkl', lambda: exact_clearing(M.ge_steady(), prepared(name, ind), x, na=na))
         vphi = None if ind else float(M.union_vphi(ge, s))
         print('steady', round(time.time() - t), flush=True)
@@ -113,10 +116,11 @@ def main():
     # partial equilibrium: everything the household faces is the base economy's
     def pe():
         p = M.hh_params(base, chain, x, na=na); return p, M.steady(p, tol=1e-6)
-    p, s = cached(a.out + '_pe_ss.pkl', pe); d1 = np.load(a.base + '_irf.npz')
-    print('pe steady', round(time.time() - t), 'A %.3f B %.3f NE %.3f' % (s['A'], s['B'], s['NE']), flush=True)
-    ch, rep = pe_irf(base, p, s, base, d1, a.T, vphi)
-    save(a.out + '_pe', x, base, p, s, None, {}, None, ch, rep, **meta)
+    if not a.ge_only:
+        p, s = cached(a.out + '_pe_ss.pkl', pe); d1 = np.load(a.base + '_irf.npz')
+        print('pe steady', round(time.time() - t), 'A %.3f B %.3f NE %.3f' % (s['A'], s['B'], s['NE']), flush=True)
+        ch, rep = pe_irf(base, p, s, base, d1, a.T, vphi)
+        save(a.out + '_pe', x, base, p, s, None, {}, None, ch, rep, **meta)
     ge, p, s, x2 = cached(a.out + '_ss.pkl', lambda: swap_ge(base, chain, x, vphi, a.out + '_ge.jsonl', na=na))
     assert x2 == x
     print('ge steady', round(time.time() - t), {k: (round(base[k], 5), round(ge[k], 5)) for k in ('K', 'N', 'rb', 'ra', 'w', 'Y', 'T')}, flush=True)

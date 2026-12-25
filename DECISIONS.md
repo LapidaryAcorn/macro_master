@@ -6424,12 +6424,58 @@ Partial equilibrium in C: −2.41 pp / +2.95 pp / −3.8% → different.
   not drive the difference. A further divisor could move the MPC across the threshold but
   would not add information. Not computed.
 
+### 37.14 After the stop: separate divisors dropped; decompositions and stage 5 fixed before their results (2026-12-25)
+
+**Deviation from §37.1 (user).** §37.1 said that if A and C disagree, separate divisors
+for z₁ and z₂ would be considered. **They are not computed.** Reason: C has no divisor at
+all and still gives the same direction and nearly the same size as A (MPC −2.32 and −1.96
+pp), so the division does not explain the disagreement; it is the position of the
+difference around the 2 pp threshold. The decision was taken after seeing A and C.
+
+- The thresholds stay, and so does the verdict: **"depends on the version and on the
+  calibration".**
+- Order: S3 (A) → decomposition of the difference → method vs country → uncertainty (time
+  estimate first, waits for the user) → stage 5 for S1 and S2.
+- Article tables show the differences and their direction next to the verdict, and a row
+  "indirect effects > 50%". **That row is KMV's main claim, added after the results. It is not
+  a criterion fixed in advance.**
+
+**How it is computed (mine, fixed before the results):**
+
+- **z₁ / z₂** (A, S1's parameters, general equilibrium): USA chain with Poland's z₁
+  (`D_z1`), with Poland's z₂ (`D_z2`). Components are the stored ones, mean income 1.
+  Effect of z₁ = D_z1 − S1; of z₂ = D_z2 − S1; interaction = (S2 − S1) − both.
+- **KMV → USA** at S0's parameters: KMV's published chain (`S0t2`) → KMV's published process
+  by our rule, n₁ = 9 (`X_KMV9`) → USA (`X_US`) → Poland (`X_PL`). First step = the way the
+  chain is built, second = other process parameters, third = the country. The first step
+  covers everything in the construction: quarterly mean instead of a held state, the
+  number of points (9 × 15 vs 3 × 11), and grid widths that KMV fit to the data targets.
+  KMV's rates are used as published, i.e. as continuous rates, as their own
+  discretisation code does. A sequence has an order; the other order needs KMV's
+  3 × 11 procedure on the USA process, which is not coherent for β₁ > 1 (§34.3).
+- **Chains** (`scripts/decomp_chains.py`, `output/qchain/decomp.json`):
+
+| | var z₁ | var z₂ | var y | var Δ1 | var Δ5 | kurt Δ1 |
+|---|---|---|---|---|---|---|
+| KMV's published chain | 0.199 | 0.647 | 0.751 | 0.246 | 0.495 | 11.5 |
+| KMV's process, our rule | 0.121 | 0.603 | 0.682 | 0.190 | 0.435 | 15.9 |
+| USA | 0.100 | 0.624 | 0.703 | 0.237 | 0.472 | 15.0 |
+| USA with Poland's z₁ | 0.125 | 0.624 | 0.720 | 0.275 | 0.505 | 12.1 |
+| USA with Poland's z₂ | 0.100 | 0.596 | 0.675 | 0.237 | 0.451 | 14.3 |
+| Poland (c) | 0.125 | 0.596 | 0.696 | 0.270 | 0.487 | 12.2 |
+
+- **Stage 5:** κ₀, κ₂ and the wedge of S1 are kept; ρ and the disutility of labour are
+  re-cleared so that A = 2.92 and N = 1 on the new chain or grid, B_g = households'
+  liquid wealth. Then Poland takes these parameters exactly. n₁ = 13 for both chains;
+  a grid 160 points. The question is whether the differences keep their sign and size;
+  the thresholds of §37.2 are reported alongside.
+
 ---
 
 ## Open decisions (not yet settled)
 
-- **§37.13 (2026-12-25): A "similar", C "different"; stopped before S3.** Separate divisors
-  or not; whether S3 (A) runs.
+- ~~§37.13 (2026-12-25): A "similar", C "different".~~ **Settled, §37.14:** no separate
+  divisors; "depends on the version and on the calibration"; S3 runs.
 - ~~§37.9 (2026-12-24): S1 (A) misses two band targets.~~ **Settled, §37.10:**
   bands reported only for S1 and S3; cross-check at S0's parameters.
 - ~~§37.7 (2026-12-24): stage 4 stopped before S1.~~ **Settled, §37.8:** bands
