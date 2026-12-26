@@ -250,7 +250,7 @@ def t_loosened():
           "Possibly: persistent risk is compressed in both, almost equally. Version C has no shortfall"),
          ("Values of the band targets", "14.8 / 51.5 / 12.0", "21.2 / 49.5 / 13.7", "the old values came from an economy with illiquid wealth of 4.83 instead of 2.92 annual GDP",
           "Indirectly, through the common parameters of S1"),
-         ("Liquid wealth / annual GDP", r"$0.26 \pm 5\%$", "0.22--0.27", "KMV obtain 0.23 with the same target", r"No: S0 and S1 (versions A and C) also meet the old range \ph{S3: check}"),
+         ("Liquid wealth / annual GDP", r"$0.26 \pm 5\%$", "0.22--0.27", "KMV obtain 0.23 with the same target", r"No: S0, S1 (versions A and C) and S3 also meet the old range"),
          ("Three band shares in S1 and S3", r"$\pm3$ pp, otherwise stop", "deviation reported", r"$\pm3$ pp looks unattainable on the US chain; four parameters, five targets",
           "Yes, possibly: S1's parameters come from an imperfect fit. Check: both chains at the parameters of S0")]
     w = lambda x: rf">{{{L}}}p{{{x}\linewidth}}"
@@ -317,9 +317,22 @@ def t_method():
                                  (r"$b < -\$1{,}000$ (\%)", ("stats", "b_lt_m1000"), 100, 1, 0)]:
         v = [get(x, *k) for x in E]
         body.append(row(lab, *[PH if x is None else f"${m * x:.{d}f}$" for x in v], *[PH if None in (a, b) else f"${m * (b - a):+.2f}$" for a, b in zip(v, v[1:])]))
-    write("method.tex", tabular("lccccccc", row("", "KMV chain", "KMV process,", "USA", "Poland", "Chain", "Process", "Country"), body,
-                                [row("", "(published)", "our rule", "", "", r"\multicolumn{3}{c}{Change due to}"), r"\cmidrule(lr){6-8}"]),
+    write("method.tex", tabular("lccccccc", row("", "(published)", "our rule", "", "", "Chain", "Process", "Country"), body,
+                                [row("", "KMV chain", "KMV process,", "USA", "Poland", r"\multicolumn{3}{c}{Change due to}"), r"\cmidrule(lr){6-8}"]),
           "output/twoasset/{S0t2,X_KMV9,X_US,X_PL}.json (version A, parameters of S0, general equilibrium)")
+
+
+def t_robustness():
+    """Supplement: S2 - S1 with 13 points for z1 and with 160 points for a (DECISIONS 37.14, 37.18)."""
+    body = []
+    for t, x, y in (("Main: 9 points for $z_1$, 80 for $a$", "S1", "S2"), ("13 points for $z_1$", "S1_n13", "S2_n13"), ("160 points for $a$", "S1_na160", "S2_na160")):
+        E = J(x), J(y); body += [r"\midrule"] * bool(body) + [rf"\multicolumn{{5}}{{l}}{{\emph{{{t}}}}} \\"]
+        for lab, k, m, d, lim in Q3:
+            u, v = get(E[0], *k), get(E[1], *k); el = "elasticity_C" in k
+            diff = PH if None in (u, v) else f"${100 * (v / u - 1):+.1f}\\%$" if el else f"${m * (v - u):+.2f}$"
+            body.append(row(lab, *[PH if z is None else f"${m * z:.{d}f}$" for z in (u, v)], diff, rf"$<{lim}\%$" if el else f"$<{lim}$ pp"))
+    write("robustness_s2.tex", tabular("lcccc", row("", "USA", "Poland", "Difference", "Similar if"), body),
+          "output/twoasset/{S1,S2}{,_n13,_na160}.json (version A, general equilibrium; rho and the disutility of labour re-cleared on the US chain)")
 
 
 def fig_irf():
@@ -351,5 +364,5 @@ def fig_irf():
 
 
 if __name__ == "__main__":
-    for t in (t_params, t_fit, t_chains, t_calibration, t_earnings, t_divisor, t_bands, t_loosened, t_verdict, t_shocks, t_method, t_headline, t_decomposition, fig_irf):
+    for t in (t_params, t_fit, t_chains, t_calibration, t_earnings, t_divisor, t_bands, t_loosened, t_verdict, t_shocks, t_method, t_robustness, t_headline, t_decomposition, fig_irf):
         t()

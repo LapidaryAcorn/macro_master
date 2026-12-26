@@ -6355,7 +6355,7 @@ Decisions of the user on §37.9: option (1). Options (2) and (3) are not compute
 | 2 | hand-to-mouth targets (§36.6) | households exactly at b = 0, and b < 0 (10 / 20 / 15%) | shares within ± $1,000, values from KMV's model | the mass at exactly zero depends on the grid and on the solver | **Indirectly,** through S1's parameters, which both economies share. Check: exact-mass variant in stage 5 |
 | 3 | level variance of model earnings vs the chain (§37.1) | STOP if > 10% off | STOP lifted; the shortfall is reported | it is a property of KMV's model (their own scheme loses 36%); no single divisor removes it | **Possibly.** It compresses persistent risk in both, almost equally (38.1% USA, 37.3% Poland). Check: version C, no shortfall |
 | 4 | values of the band targets (§37.8) | 14.8 / 51.5 / 12.0 | 21.2 / 49.5 / 13.7 | the old values came from an economy with A = 4.83 instead of 2.92 | **Indirectly,** through S1's parameters |
-| 5 | liquid wealth (§37.8) | 0.26 ± 5% (0.247–0.273) | 0.22–0.27 | KMV obtain 0.23 with the same target | **No:** S0 (0.252) and S1 (0.268) also meet the old range; so does S1 in version C (0.265). S3: to be filled in |
+| 5 | liquid wealth (§37.8) | 0.26 ± 5% (0.247–0.273) | 0.22–0.27 | KMV obtain 0.23 with the same target | **No:** S0 (0.252) and S1 (0.268) also meet the old range; so does S1 in version C (0.265) and S3 (0.269) |
 | 6 | the three bands in S1 and S3 (§37.10) | ± 3 pp, otherwise STOP | reported only | ± 3 pp looks unattainable on the USA chain (§37.9); four parameters, five targets | **Yes, possibly:** without it S2 would not exist, and S1's parameters come from an imperfect fit. Check: both chains at S0's parameters |
 
 - Nos. 1–3 were loosened before stage 4; no. 4 and 5 after S0; no. 6 after S1 (A).
@@ -6560,6 +6560,78 @@ exists yet.
   the 0.05 matrix will be given as sensitivity; they need no new model runs, because
   the six directional derivatives give the whole gradient.
 - Without detrending: first-direction SD 0.52 / 0.41, nearly the same.
+
+---
+
+### 37.18 S3, decomposition, method vs country, stage 5: results (2026-12-26)
+
+Design fixed in §37.14 before the results. All markets clear in every run. The verdict of
+§37.14, **"depends on the version and on the calibration"**, is unchanged.
+
+**S3 (Poland, own calibration, version A).** A 2.92, B 0.269: both gates pass, and B also
+meets the old range 0.247–0.273 (§37.11, no. 5, filled in). Bands: 14.0 / 45.0 / 8.1, i.e.
+−7.2 / −4.5 / −5.5 pp from KMV's model, a worse fit than S1 (−4.6 / −2.7 / −3.5). The
+optimizer stopped at its evaluation limit, with parameters that hardly moved any more.
+
+| GE | S1 USA | S2 Poland, S1's parameters | S3 Poland, own parameters | S2 − S1 | S3 − S1 |
+|---|---|---|---|---|---|
+| MPC, % | 15.27 | 13.31 | 14.76 | −1.96 | **−0.51** |
+| direct effect, % | 26.84 | 30.92 | 27.49 | +4.07 | **+0.65** |
+| elasticity of C | −2.58 | −2.48 | −2.56 | −3.7% | −0.6% |
+
+- Recalibration removes about 3/4 of the MPC difference and 5/6 of the difference in the
+  direct effect. The direction stays. κ₀ falls from 0.093 to 0.074 and the wedge rises from
+  8.3 to 9.5% a year.
+- This is partly by construction: S3 aims at the same wealth and band targets as S1, and the
+  bands are what drives the MPC. S3 says "a Polish process in an economy with American
+  (KMV) wealth"; it is not evidence on Poland's wealth, which needs S4.
+
+**Decomposition by shock** (A, S1's parameters, GE):
+
+| | S2 − S1 | z₁ only | z₂ only | interaction |
+|---|---|---|---|---|
+| MPC, pp | −1.96 | −1.78 (91%) | +0.07 (−4%) | −0.25 (13%) |
+| direct effect, pp | +4.07 | +3.48 (86%) | −0.02 (0%) | +0.61 (15%) |
+| elasticity of C | +0.096 | +0.067 | −0.005 | +0.033 |
+| within ± $1,000, pp | −6.55 | −6.58 | +0.04 | −0.01 |
+
+The difference comes from the **transitory** component. The persistent one, on its own,
+changes nothing.
+
+**Method vs country** (A, S0's parameters, GE):
+
+| | KMV published chain | KMV process, our rule | USA | Poland | chain | process | country |
+|---|---|---|---|---|---|---|---|
+| MPC, % | 17.68 | 14.88 | 11.09 | 8.82 | −2.80 | −3.79 | −2.27 |
+| direct effect, % | 24.36 | 28.65 | 36.76 | 41.71 | +4.29 | +8.11 | +4.95 |
+| elasticity of C | −2.73 | −2.60 | −2.49 | −2.50 | +0.13 | +0.11 | −0.01 |
+| b and a within ± $1,000, % | 23.5 | 19.8 | 12.1 | 8.5 | −3.7 | −7.8 | −3.6 |
+| b within ± $1,000, % | 49.0 | 42.8 | 31.5 | 24.2 | −6.1 | −11.3 | −7.3 |
+| b < −$1,000, % | 13.8 | 17.7 | 28.0 | 33.5 | +3.9 | +10.3 | +5.5 |
+
+- KMV's published chain → Poland is −8.86 pp of the MPC; the country is 26% of it
+  (29% for the direct effect). Building the chain alone moves the MPC more than the country
+  does. **Comparing our Poland with KMV's published numbers would overstate the
+  country effect about four times.** The comparison must be S1 vs S2.
+- KMV and our USA share the same target moments, so the "process" column is estimation
+  method, not data. The split depends on the order (§37.14).
+
+**Stage 5: the difference holds** (GE):
+
+| S2 − S1 | main (n₁ = 9, 80 a-points) | n₁ = 13 | 160 a-points |
+|---|---|---|---|
+| MPC, pp | −1.96 | −1.96 | −1.94 |
+| direct effect, pp | +4.07 | +4.05 | +3.93 |
+| elasticity of C, % | −3.7 | −3.8 | −3.6 |
+| three thresholds | similar | similar | similar |
+
+- The spread of the MPC difference over the three is 0.02 pp, less than the 0.04 pp that
+  separate the main result from the threshold. Partial equilibrium was not run here.
+- Liquid wealth with 160 points is 0.273, above 0.27: the calibrated parameters are kept
+  and only ρ and the disutility of labour are re-cleared, so this is not a gate.
+
+Still open in stage 5: chains (d) and (a), ω = 1 and 0.1, sticky wages, exact-mass
+targets, S0 with 160 points. Tables: `shocks.tex`, `method.tex`, `robustness_s2.tex`.
 
 ---
 

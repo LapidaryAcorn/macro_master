@@ -536,6 +536,19 @@ Full record: DECISIONS §35.4 and §36.
   - `s3_irf.py --cal … --out …` (≈ 4 min);
   - `s3_report.py`.
 
+## S9. Two-asset step 2: stage 4 and first part of stage 5 (2026-12-26)
+
+Full record: DECISIONS §37 (results in §37.9, §37.12, §37.13, §37.18).
+- **Verdict (thresholds of §37.2): depends on the version and on the calibration.** S2 − S1,
+  version A: MPC −1.96 pp, direct effect +4.07 pp, elasticity −3.7%. The direction is the
+  same in every comparison.
+- **S3** (Poland recalibrated): −0.51 pp and +0.65 pp against S1.
+- **By shock:** z₁ gives 91% of the MPC difference, z₂ alone about zero.
+- **Method vs country:** the country is 26% of the distance between KMV's published chain and Poland.
+- **Stage 5:** the difference is the same with n₁ = 13 and with 160 a-points.
+- **Uncertainty** (§37.16–37.17): running, `run_stage4.sh U`.
+- **Commands:** `scripts/run_stage4.sh S0|A|C|S3|D|R|U|S0b`, one process, resumable.
+
 ## Open (step 2)
 
 - **The one-asset calibration with our chains (§S4–S5, resolved for FRA/GER).**
