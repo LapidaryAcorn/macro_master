@@ -335,6 +335,22 @@ def t_robustness():
           "output/twoasset/{S1,S2}{,_n13,_na160}.json (version A, general equilibrium; rho and the disutility of labour re-cleared on the US chain)")
 
 
+def t_uncertainty():
+    """95% intervals for S2 - S1 (DECISIONS 37.16, 37.19)."""
+    R = load(os.path.join(ROOT, "output", "uncertainty", "intervals.json"))
+    if R is None:
+        return print("no intervals yet: uncertainty.tex skipped")
+    I = R["intervals"]; c = lambda V, n, q, d: "$[{:+.{d}f},\\ {:+.{d}f}]$".format(I[V][n][q]["lo"], I[V][n][q]["hi"], d=d)
+    body = []
+    for lab, q, d in (("Quarterly MPC (pp)", "mpc_pp", 2), ("Direct effect (pp)", "direct_pp", 2), (r"Elasticity of $C$ (\%)", "elasticity_pct", 1)):
+        body.append(row(lab, f"${I['detrended_0.02']['a_poland_only'][q]['diff']:+.{d}f}$", c("detrended_0.02", "a_poland_only", q, d), c("detrended_0.02", "b_poland_and_usa", q, d),
+                        c("raw_0.02", "b_poland_and_usa", q, d), c("detrended_0.05", "b_poland_and_usa", q, d)))
+    write("uncertainty.tex", noted(tabular("lccccc", row("Poland $-$ USA", "Difference", "(a) Poland only", "(b) Poland + USA", "(b) not detrended", "(b) step 0.05"), body),
+          [r"\item 95\% intervals, version A, parameters of S1, general equilibrium. (b), the third column, is the main interval. The covariance between Poland and the USA is set to zero. "
+           r"For the USA, the year-to-year variability of GRID is applied to KMV's targets. The intervals do not cover the calibration, the choice of version, or the discretisation error."]),
+          "output/uncertainty/intervals.json")
+
+
 def fig_irf():
     """IRF to KMV's shock: small multiples, one line per economy (dataviz palette slots 1-3)."""
     runs = [(k, lab, c, ls) for k, lab, c, ls in (("S0", "KMV chain (S0)", "#7a7a75", "--"), ("S1", "United States (S1)", "#2a78d6", "-"),
@@ -364,5 +380,5 @@ def fig_irf():
 
 
 if __name__ == "__main__":
-    for t in (t_params, t_fit, t_chains, t_calibration, t_earnings, t_divisor, t_bands, t_loosened, t_verdict, t_shocks, t_method, t_robustness, t_headline, t_decomposition, fig_irf):
+    for t in (t_params, t_fit, t_chains, t_calibration, t_earnings, t_divisor, t_bands, t_loosened, t_verdict, t_shocks, t_method, t_robustness, t_uncertainty, t_headline, t_decomposition, fig_irf):
         t()

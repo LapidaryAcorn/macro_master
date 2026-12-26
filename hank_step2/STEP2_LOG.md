@@ -546,7 +546,7 @@ Full record: DECISIONS §37 (results in §37.9, §37.12, §37.13, §37.18).
 - **By shock:** z₁ gives 91% of the MPC difference, z₂ alone about zero.
 - **Method vs country:** the country is 26% of the distance between KMV's published chain and Poland.
 - **Stage 5:** the difference is the same with n₁ = 13 and with 160 a-points.
-- **Uncertainty** (§37.16–37.17): running, `run_stage4.sh U`.
+- **Uncertainty** (§37.16–37.19), 95%, Poland + USA: MPC [−4.24, +0.33], direct effect [+0.02, +8.13].
 - **Commands:** `scripts/run_stage4.sh S0|A|C|S3|D|R|U|S0b`, one process, resumable.
 
 ## Open (step 2)

@@ -6635,6 +6635,60 @@ targets, S0 with 160 points. Tables: `shocks.tex`, `method.tex`, `robustness_s2.
 
 ---
 
+### 37.19 Uncertainty of Poland − USA: results (2026-12-26)
+
+Rules fixed in §37.16 before the results. Version A, S1's parameters, general equilibrium;
+centred on the 80-point differences. **The covariance between Poland and the USA is set to
+zero.** `output/uncertainty/intervals.json`; all runs clear the markets.
+
+| Poland − USA, 95% | difference | (a) Poland only | **(b) Poland + USA, main** |
+|---|---|---|---|
+| MPC, pp | −1.96 | [−4.01, +0.09] | **[−4.24, +0.33]** |
+| direct effect, pp | +4.07 | [+0.28, +7.87] | **[+0.02, +8.13]** |
+| elasticity of C, % | −3.7 | [−7.5, +0.1] | **[−8.0, +0.6]** |
+
+Standard errors, (a) / (b): 1.04 / 1.17; 1.94 / 2.07; 1.94 / 2.18.
+
+**Reading by the rule of §37.16:**
+
+- MPC: (b) contains 0 → **"we do not distinguish Poland from the USA"**.
+- Direct effect: (b) does not contain 0 → **"the direct effect in Poland is larger"**. The
+  margin is 0.02 pp and does not survive either sensitivity below, so the sentence must
+  carry that caveat. The rule is not changed.
+
+**Sensitivity, interval (b)** (same model runs, other covariance matrix):
+
+| | MPC | direct effect |
+|---|---|---|
+| main (detrended, step 0.02) | [−4.24, +0.33] | [+0.02, +8.13] |
+| targets not detrended | [−4.38, +0.46] | [−0.12, +8.27] |
+| derivative step 0.05 | [−4.26, +0.35] | [−0.08, +8.23] |
+
+**Checks:**
+
+- **Linearity: passed.** The direction that changes the MPC most is Poland's first
+  (λ₁, β₁, σ₁ together): −1.03 pp per +1 SD at 40 points; full model at 80 points −0.94 at +1
+  and +0.87 at −1, i.e. 9% and 16% smaller than linear (limit 25%). The linear intervals
+  are, if anything, slightly too wide. That would matter for the direct effect at the
+  margin; the interval is not adjusted for it.
+- **Grid of the derivatives:** difference at 40 points −2.00 / +4.14, at 80 points −1.96 / +4.07.
+- **Simulation noise:** another seed for Poland's chain moves the MPC by 0.01 pp and the
+  direct effect by 0.07 pp. The latter is more than the 0.02 pp margin.
+- Poland's first direction gives 78% of the variance of the MPC difference (b), the USA's
+  first direction 19%.
+
+**Not covered: the calibration, the choice of version, the discretisation error.** So:
+
+- The verdict of §37.2 and this one are different statements. "Similar" was about the size
+  of the point difference; the intervals reach past both 2 pp and 5 pp, so the data do not
+  establish similarity either.
+- The same direction in all six comparisons (§37.13) is not independent evidence: all of
+  them use the same two estimated processes (one pair of chains, or its undivided version).
+- KMV's standard errors for the USA are not available; the USA part rests on GRID's
+  year-to-year variability applied to KMV's targets.
+
+---
+
 ## Open decisions (not yet settled)
 
 - ~~§37.15 (2026-12-25): uncertainty of S2 − S1.~~ **Settled, §37.16:** cheaper version;
