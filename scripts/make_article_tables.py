@@ -168,7 +168,7 @@ def t_headline():
             r"\midrule",
             line("Elasticity of $C$", f"${k['eC']}$", "irf", "elasticity_C", d=2),
             line(r"Direct effect (\%)", f"{k['rb']}", "irf", "table7", "direct"), claim()]
-    write("headline.tex", noted(tabular("lccccc", HEAD, body), [NOTE]), "KMV (2018) Tables 5 and 7; output/twoasset/S0-S2.json")
+    write("headline.tex", noted(tabular("lccccc", HEAD, body), [NOTE, DNOTE]), "KMV (2018) Tables 5 and 7; output/twoasset/S0-S2.json")
 
 
 def t_decomposition():
@@ -183,7 +183,7 @@ def t_decomposition():
             line(r"Indirect effect: $w$ and profits", f"{k['w']}", "irf", "table7", "w", d=0),
             line(r"Indirect effect: $T$", f"{k['T']}", "irf", "table7", "T", d=0),
             line(r"Indirect effect: $r^a$ and $q$", f"${k['ra']}$", "irf", "table7", "ra_q", d=0), claim()]
-    write("decomposition.tex", noted(tabular("lccccc", HEAD, body), [NOTE]), "KMV (2018) Table 7, column 1; output/twoasset/S0-S2.json (averages over year 1)")
+    write("decomposition.tex", noted(tabular("lccccc", HEAD, body), [NOTE, DNOTE]), "KMV (2018) Table 7, column 1; output/twoasset/S0-S2.json (averages over year 1)")
 
 
 def jsonl(name):
@@ -245,7 +245,7 @@ def t_loosened():
     R = [("Annual moments of the quarterly chain", r"variances $\pm5\%$", r"variances $\pm7\%$, kurtoses $\pm15\%$, fractions $\pm5$ pp; 9 points used even if missed",
           "missed by less than 1 pp on one moment; 13 points raise the states from 135 to 195", "Possibly, little: same rule for both, similar errors"),
          ("Hand-to-mouth targets", "households exactly at $b=0$, and $b<0$", r"shares within $\pm\$1{,}000$, values from KMV's model",
-          "the mass at exactly zero depends on the grid and the solver", "Indirectly, through the common parameters of S1"),
+          "the mass at exactly zero depends on the grid and the solver", "Indirectly, through the common parameters of S1. Not checked: the exact-mass variant was not computed, for the same reason"),
          ("Level variance of model earnings", r"stop if more than 10\% off the chain", "shortfall reported", "a property of KMV's model; no single divisor removes it",
           "Possibly: persistent risk is compressed in both, almost equally. Version C has no shortfall"),
          ("Values of the band targets", "14.8 / 51.5 / 12.0", "21.2 / 49.5 / 13.7", "the old values came from an economy with illiquid wealth of 4.83 instead of 2.92 annual GDP",
@@ -261,6 +261,8 @@ def t_loosened():
 CLAIM = r"Indirect effects (\%)$^{\dagger}$"
 NOTE = (r"\item $^{\dagger}$ 100 minus the direct effect. That it exceeds 50\% is KMV's main claim (81\% in their Table 7). "
         r"The row was added after the results were known; it is \emph{not} a criterion fixed in advance.")
+DNOTE = (r"\item Direct effect, Poland $-$ USA in the main comparison: the 95\% interval excludes zero by only 0.02 pp, and includes it in both sensitivity versions "
+         r"(\cref{tab:uncertainty}).")
 J = lambda n: load(os.path.join(TWO, n + ".json"))
 Q3 = [(r"Quarterly MPC (\%)", ("stats", "mpc500"), 100, 1, 2), (r"Direct effect (\%)", ("irf", "table7", "direct"), 1, 1, 5), ("Elasticity of $C$", ("irf", "elasticity_C"), 1, 2, 10)]
 noted = lambda t, items: [r"\begin{threeparttable}"] + t + [r"\begin{tablenotes}\footnotesize", *items, r"\end{tablenotes}", r"\end{threeparttable}"]
@@ -295,7 +297,7 @@ def t_verdict():
         body.append(row(CLAIM, *c, "", r"($>50$)"))
     write("verdict.tex", noted(tabular("lcccccccc", row("", *["USA", "Poland", "Diff."] * 2, "Poland is", "Similar if"), body,
                                  [r" & \multicolumn{3}{c}{General equilibrium} & \multicolumn{3}{c}{Partial equilibrium} & & \\", r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}"]),
-                               [r"\item The thresholds were fixed before the results. Differences: pp, for the elasticity \% of the US value.", NOTE]),
+                               [r"\item The thresholds were fixed before the results. Differences: pp, for the elasticity \% of the US value.", NOTE, DNOTE]),
           "output/twoasset/{S1,S2,S2_pe,X_US,X_PL,X_US_pe,X_PL_pe,S1_C,S2_C,S2_C_pe}.json; thresholds fixed in DECISIONS 37.2")
 
 
@@ -306,7 +308,7 @@ def t_shocks():
         v = [get(x, *k) for x in E]; f2 = lambda x: f"${m * x:+.2f}$"
         dif = [PH] * 4 if None in v else [f2(v[3] - v[0]), f2(v[1] - v[0]), f2(v[2] - v[0]), f2(v[3] - v[1] - v[2] + v[0])]
         body.append(row(lab, *[PH if x is None else f"${m * x:.{d}f}$" for x in (v[0], v[3])], *dif))
-    write("shocks.tex", tabular("lcccccc", row("", "USA (S1)", "Poland (S2)", "Difference", "$z_1$ only", "$z_2$ only", "Interaction"), body),
+    write("shocks.tex", noted(tabular("lcccccc", row("", "USA (S1)", "Poland (S2)", "Difference", "$z_1$ only", "$z_2$ only", "Interaction"), body), [DNOTE]),
           "output/twoasset/{S1,D_z1,D_z2,S2}.json (version A, parameters of S1, general equilibrium)")
 
 
@@ -325,14 +327,28 @@ def t_method():
 def t_robustness():
     """Supplement: S2 - S1 with 13 points for z1 and with 160 points for a (DECISIONS 37.14, 37.18)."""
     body = []
-    for t, x, y in (("Main: 9 points for $z_1$, 80 for $a$", "S1", "S2"), ("13 points for $z_1$", "S1_n13", "S2_n13"), ("160 points for $a$", "S1_na160", "S2_na160")):
+    for t, x, y in (("Main: 9 points for $z_1$, 80 for $a$", "S1", "S2"), ("13 points for $z_1$", "S1_n13", "S2_n13"), ("160 points for $a$", "S1_na160", "S2_na160"),
+                    ("Poland (d): fast $z_1$, $\\beta_1$ near its bound", "S1", "S2_d"), ("Poland (a): KMV's literal procedure (mixes country and method)", "S1", "S2_a"),
+                    (r"All profits to the illiquid account, $\omega = 1$", "S1_w1", "S2_w1"), (r"$\omega = 0.1$", "S1_w01", "S2_w01")):
         E = J(x), J(y); body += [r"\midrule"] * bool(body) + [rf"\multicolumn{{5}}{{l}}{{\emph{{{t}}}}} \\"]
         for lab, k, m, d, lim in Q3:
             u, v = get(E[0], *k), get(E[1], *k); el = "elasticity_C" in k
             diff = PH if None in (u, v) else f"${100 * (v / u - 1):+.1f}\\%$" if el else f"${m * (v - u):+.2f}$"
             body.append(row(lab, *[PH if z is None else f"${m * z:.{d}f}$" for z in (u, v)], diff, rf"$<{lim}\%$" if el else f"$<{lim}$ pp"))
-    write("robustness_s2.tex", tabular("lcccc", row("", "USA", "Poland", "Difference", "Similar if"), body),
-          "output/twoasset/{S1,S2}{,_n13,_na160}.json (version A, general equilibrium; rho and the disutility of labour re-cleared on the US chain)")
+    write("robustness_s2.tex", noted(tabular("lcccc", row("", "USA", "Poland", "Difference", "Similar if"), body),
+          [r"\item Version A, general equilibrium. With 13 points, 160 points and another $\omega$, the discount rate and the disutility of labour are re-cleared on the US chain; the other parameters are those of S1. "
+           r"Sticky wages are version C (\cref{tab:verdict}). Hand-to-mouth targets as exact mass at zero were not computed.", DNOTE]), "output/twoasset/{S1,S2}{,_n13,_na160,_w1,_w01}.json, S2_d.json, S2_a.json")
+
+
+def t_grid():
+    """Supplement: S0 on 80 and 160 points of the illiquid asset, same kappa and wedge (DECISIONS 37.20)."""
+    E = J("S0t2"), J("S0_na160"); body = []
+    for lab, k, m, d in ((r"Quarterly MPC (\%)", ("stats", "mpc500"), 100, 1), (r"Direct effect (\%)", ("irf", "table7", "direct"), 1, 1), ("Elasticity of $C$", ("irf", "elasticity_C"), 1, 2),
+                         ("Liquid wealth / annual GDP", ("stats", "B"), .25, 3), (r"$|b|, a \le \$1{,}000$ (\%)", ("stats", "near_b0_a0"), 100, 1),
+                         (r"$|b| \le \$1{,}000$ (\%)", ("stats", "near_b0"), 100, 1), (r"$b < -\$1{,}000$ (\%)", ("stats", "b_lt_m1000"), 100, 1)):
+        u, v = (get(e, *k) for e in E)
+        body.append(row(lab, *[PH if z is None else f"${m * z:.{d}f}$" for z in (u, v)], PH if None in (u, v) else f"${m * (v - u):+.{d + 1}f}$"))
+    write("grid_a.tex", tabular("lccc", row("", "80 points", "160 points", "Change"), body), "output/twoasset/{S0t2,S0_na160}.json (discount rate and disutility of labour re-cleared)")
 
 
 def t_uncertainty():
@@ -380,5 +396,5 @@ def fig_irf():
 
 
 if __name__ == "__main__":
-    for t in (t_params, t_fit, t_chains, t_calibration, t_earnings, t_divisor, t_bands, t_loosened, t_verdict, t_shocks, t_method, t_robustness, t_uncertainty, t_headline, t_decomposition, fig_irf):
+    for t in (t_params, t_fit, t_chains, t_calibration, t_earnings, t_divisor, t_bands, t_loosened, t_verdict, t_shocks, t_method, t_robustness, t_grid, t_uncertainty, t_headline, t_decomposition, fig_irf):
         t()
