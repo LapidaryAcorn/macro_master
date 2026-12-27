@@ -64,7 +64,14 @@ U) # Sec 37.16: uncertainty of S2 - S1. U_* on 40 a-points (derivatives), L_* on
     git add output/uncertainty output/qchain; git commit -q -m "Sec 37.16: uncertainty of S2 - S1
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>" && git push -q || say "push failed" ;;
-S0b) cal S0t2_na160 kmv 160 ind $A; own S0t2_na160 S0t2_na160; chk own S0t2_na160 ;;
+V) # Sec 37.20: stage 5, short version
+    swap S1 S2_d output/qchain/chain_d_n9; chk swap S2_d; chk verdict S1 S2_d
+    swap S1 S2_a output/qchain/chain_a_n9; chk swap S2_a; chk verdict S1 S2_a
+    own S0t2 S0_na160 "--na 160"; chk swap S0_na160
+    own S1_A S1_w1 "--omega 1"; chk swap S1_w1; swap S1_w1 S2_w1 $PL --ge-only; chk swap S2_w1
+    own S1_A S1_w01 "--omega 0.1"; chk swap S1_w01; swap S1_w01 S2_w01 $PL --ge-only; chk swap S2_w01 ;;
+S0b) # never run: a new calibration on 160 points; replaced by S0_na160 in V (Sec 37.20)
+    cal S0t2_na160 kmv 160 ind $A; own S0t2_na160 S0t2_na160; chk own S0t2_na160 ;;
 esac
 say "DONE $1"
 }

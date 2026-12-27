@@ -101,11 +101,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('mode', choices=['own', 'swap']); ap.add_argument('--out', required=True)
     ap.add_argument('--cal'); ap.add_argument('--base'); ap.add_argument('--chain'); ap.add_argument('--T', type=int, default=300)
-    ap.add_argument('--na', type=int, help='own: another a grid'); ap.add_argument('--ge-only', action='store_true', help='swap: no partial equilibrium')
+    ap.add_argument('--na', type=int, help='own: another a grid'); ap.add_argument('--omega', type=float, help='own: share of profits to the illiquid account (default alpha)'); ap.add_argument('--ge-only', action='store_true', help='swap: no partial equilibrium')
     a = ap.parse_args(); t = time.time()
     if a.mode == 'own':
         cal = json.load(open(a.cal)); x, na, name = cal['x'], a.na or cal.get('na', 40), a.chain or cal.get('chain', 'kmv'); ind = 'vchi' in x
-        ge, p, s, x = cached(a.out + '_ss.pkl', lambda: exact_clearing(M.ge_steady(), prepared(name, ind), x, na=na))
+        ge, p, s, x = cached(a.out + '_ss.pkl', lambda: exact_clearing(M.ge_steady(omega=a.omega), prepared(name, ind), x, na=na))
         vphi = None if ind else float(M.union_vphi(ge, s))
         print('steady', round(time.time() - t), flush=True)
         ss, dev, _, d, ch = irf(ge, p, s, a.T, vphi=vphi)

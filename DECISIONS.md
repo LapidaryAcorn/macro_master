@@ -6352,7 +6352,7 @@ Decisions of the user on §37.9: option (1). Options (2) and (3) are not compute
 | # | what | from | to | why | affects S1 vs S2? |
 |---|---|---|---|---|---|
 | 1 | annual moments of the quarterly chain (§35.4) | variances ± 5% | variances ± 7%, kurtoses ± 15%, fractions ± 5 pp; if missed, log/level n₁ = 9 is used anyway | missed by < 1 pp on one moment; the error comes from the number of points; 13 points raise the states from 135 to 195 | **Possibly, little.** Same rule for both; the errors are close (var Δ1 +6.6% USA, +5.9% Poland). Both chains miss the new kurtosis limit slightly (−15.7%, −15.6%). Check: n₁ = 13 in stage 5 |
-| 2 | hand-to-mouth targets (§36.6) | households exactly at b = 0, and b < 0 (10 / 20 / 15%) | shares within ± $1,000, values from KMV's model | the mass at exactly zero depends on the grid and on the solver | **Indirectly,** through S1's parameters, which both economies share. Check: exact-mass variant in stage 5 |
+| 2 | hand-to-mouth targets (§36.6) | households exactly at b = 0, and b < 0 (10 / 20 / 15%) | shares within ± $1,000, values from KMV's model | the mass at exactly zero depends on the grid and on the solver | **Indirectly,** through S1's parameters, which both economies share. **Not checked:** the exact-mass variant was not computed (user, §37.20), because that mass depends on the grid and the solver, and it needs a new calibration of about 6 h |
 | 3 | level variance of model earnings vs the chain (§37.1) | STOP if > 10% off | STOP lifted; the shortfall is reported | it is a property of KMV's model (their own scheme loses 36%); no single divisor removes it | **Possibly.** It compresses persistent risk in both, almost equally (38.1% USA, 37.3% Poland). Check: version C, no shortfall |
 | 4 | values of the band targets (§37.8) | 14.8 / 51.5 / 12.0 | 21.2 / 49.5 / 13.7 | the old values came from an economy with A = 4.83 instead of 2.92 | **Indirectly,** through S1's parameters |
 | 5 | liquid wealth (§37.8) | 0.26 ± 5% (0.247–0.273) | 0.22–0.27 | KMV obtain 0.23 with the same target | **No:** S0 (0.252) and S1 (0.268) also meet the old range; so does S1 in version C (0.265) and S3 (0.269) |
@@ -6686,6 +6686,43 @@ Standard errors, (a) / (b): 1.04 / 1.17; 1.94 / 2.07; 1.94 / 2.18.
   them use the same two estimated processes (one pair of chains, or its undivided version).
 - KMV's standard errors for the USA are not available; the USA part rests on GRID's
   year-to-year variability applied to KMV's targets.
+
+---
+
+### 37.20 Stage 5, short version: design fixed before the results; sticky wages; then a freeze (2026-12-27)
+
+User's decision: 1 process, checkpoints, in this order.
+
+1. **Chains (d) and (a) in S2**, first because the intervals of §37.19 are local: they describe
+   the neighbourhood of one estimate and do not cover the second basin. S1's parameters,
+   version A, GE and PE (`S2_d`, `S2_a`), compared with S1.
+   - (d) de01: fast z₁, β₁_c 19.3, close to its technical bound 20; the out-of-sample best start for Poland.
+     The USA has no such solution (§37.6), so S1 stays the comparison.
+   - (a) v4: KMV's literal procedure (β₁ capped). The USA was **not** estimated that way, so
+     S2_a − S1 mixes country and method. It is reported with this note, not as a country effect.
+2. **S0 with 160 a-points** (`S0_na160`): S0's κ₀, κ₂ and wedge, ρ and the disutility of labour
+   re-cleared, as for S1 in §37.14. **Not a new calibration**, unlike the old mode `S0b` of
+   the script, which was never run. Rule of §36.6: report if the MPC or the direct
+   effect moves by > 1.5 pp.
+3. **ω = 1 and ω = 0.1** (`S1_w1`, `S2_w1`, `S1_w01`, `S2_w01`; GE): both countries, κ and wedge kept,
+   ρ and the disutility of labour re-cleared on the USA chain; total illiquid wealth stays 2.92
+   annual GDP, so capital and r_a adjust to the value of equity. Liquid wealth and bands
+   are reported, they are not a gate.
+
+Question for all: do the sign and the size of Poland − USA hold? The thresholds of §37.2 are
+reported alongside. The verdict of §37.14 is not reopened. STOP only if a market does not clear.
+
+**Not computed (user):**
+
+- **Sticky wages: the same model as version C.** In the code there are two labour variants,
+  `ind` (individual hours, wage clears the market) and `union` (all supply the same N, wage
+  Phillips curve). Version C **is** `union`, with an undivided chain and its own calibration
+  (§36, §37.1). See `S1_C`, `S2_C`, §37.13.
+- **Exact mass at b = 0:** the mass depends on the grid and the solver, which is why the
+  targets were changed in the first place (§36.6), and it needs a new calibration, about 6 h.
+  §37.11, no. 2, says so now.
+
+**After this, computations are frozen:** git tag, nothing new without the user's decision.
 
 ---
 
