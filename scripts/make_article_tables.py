@@ -337,7 +337,9 @@ def t_robustness():
             body.append(row(lab, *[PH if z is None else f"${m * z:.{d}f}$" for z in (u, v)], diff, rf"$<{lim}\%$" if el else f"$<{lim}$ pp"))
     write("robustness_s2.tex", noted(tabular("lcccc", row("", "USA", "Poland", "Difference", "Similar if"), body),
           [r"\item Version A, general equilibrium. With 13 points, 160 points and another $\omega$, the discount rate and the disutility of labour are re-cleared on the US chain; the other parameters are those of S1. "
-           r"Sticky wages are version C (\cref{tab:verdict}). Hand-to-mouth targets as exact mass at zero were not computed.", DNOTE]), "output/twoasset/{S1,S2}{,_n13,_na160,_w1,_w01}.json, S2_d.json, S2_a.json")
+           r"Sticky wages are version C (\cref{tab:verdict}). Hand-to-mouth targets as exact mass at zero were not computed.",
+           r"\item (d): Poland's best start out of sample; its quarterly chain overstates the variance of one-year changes by 9.5\% (main: 5.9\%). (a): in partial equilibrium the differences are $+0.27$ pp (MPC) and $-0.21$ pp (direct effect).",
+           r"\item With $\omega \ne 0.33$ the portfolio parameters are not recalibrated: liquid wealth is 0.04 of annual GDP at $\omega = 1$ and 0.61 at $\omega = 0.1$ (0.27 in S1).", DNOTE]), "output/twoasset/{S1,S2}{,_n13,_na160,_w1,_w01}.json, S2_d.json, S2_a.json")
 
 
 def t_grid():

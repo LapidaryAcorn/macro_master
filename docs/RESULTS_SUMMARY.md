@@ -1,7 +1,7 @@
 # Results summary (for writing)
 
 Two-asset HANK of Kaplan, Moll and Violante (KMV, 2018), Poland against the USA. Table names are files
-in `output/article_tables/`; § = `DECISIONS.md`. Frozen on @@DATE@@, git tag `@@TAG@@`.
+in `output/article_tables/`; § = `DECISIONS.md`. Frozen on 2026-12-28, git tag `step2-frozen-2026-12-28`.
 
 **Economies.** S0: KMV's published chain. S1: USA, our estimate on KMV's targets. **S2: Poland with
 exactly the parameters of S1 (main).** S3: Poland recalibrated. Version A (main): households
@@ -21,7 +21,7 @@ Tables: `headline.tex`, `decomposition.tex`, `uncertainty.tex`.
 ## 2. What may be written
 
 1. **KMV's main claim holds with the Polish process:** indirect effects exceed 50% in every economy
-   (58–80%). *This was not a criterion fixed in advance.* (`verdict.tex`)
+   (52–80%; lowest, 52–53%, when all profits go to the illiquid account). *This was not a criterion fixed in advance.* (`verdict.tex`)
 2. **MPC: "we do not distinguish Poland from the USA."** Interval (b) contains 0; so does (a),
    Poland only: [−4.01, +0.09]. (§37.19)
 3. **Direct effect: "larger in Poland", always with the caveat:** *the interval excludes zero by only
@@ -56,9 +56,21 @@ Tables: `headline.tex`, `decomposition.tex`, `uncertainty.tex`.
 | main | −1.96 | +4.07 | −3.7% |
 | 13 points for z₁ | −1.96 | +4.05 | −3.8% |
 | 160 points for illiquid assets | −1.94 | +3.93 | −3.6% |
-@@ROWS@@
+| S0 parameters / version C | −2.27 / −2.32 | +4.95 / +3.66 | +0.3% / −5.8% |
+| Poland, solution (d): fast z₁ | **−5.07** | **+8.08** | −7.0% |
+| Poland, solution (a): KMV's literal procedure | −1.21 | +1.36 | +1.4% |
+| all profits to the illiquid account, ω = 1 | −0.01 | −0.28 | −3.7% |
+| ω = 0.1 | −0.79 | +2.56 | −1.3% |
 
-@@ROBTEXT@@
+- **Grids do not matter.** S0 on 160 points: MPC −0.05 pp, direct effect −0.13 pp. (`grid_a.tex`)
+- **The chosen solution for Poland does.** With (d) the MPC difference lies *outside* the 95% interval. (d) is Poland's
+  best start out of sample, but β₁ is near its bound and its chain overstates the variance of one-year changes by 9.5%.
+- **(a) mixes country and method:** the USA was not estimated that way. In partial equilibrium its difference is +0.27 pp.
+- **ω = 1: no difference,** but liquid wealth is then 0.04 of annual GDP (S1: 0.27); nothing was recalibrated.
+  The direct effect is 48% there, KMV report 22%; not explained.
+- **Do not write "the same direction everywhere".** Write: "in all general-equilibrium comparisons except ω = 1".
+
+Table: `robustness_s2.tex`, §37.21.
 
 ## 5. Caveats to state
 
@@ -67,7 +79,7 @@ Tables: `headline.tex`, `decomposition.tex`, `uncertainty.tex`.
   countries is set to zero, and for the USA GRID's year-to-year variability is applied to KMV's targets.
 - **λ₁, β₁, σ₁ are nearly collinear** (correlations 0.96–0.99); one direction gives 78% of the variance
   of the MPC difference. (§37.17)
-- **The same sign in all comparisons is not independent evidence:** they share the same two
+- **The same sign in most comparisons is not independent evidence:** they share the same two
   estimated processes.
 - **S1 misses two of three hand-to-mouth targets** (−4.6, −2.7, −3.5 pp; tolerance ±3). These targets are
   values of KMV's *model*, never "data". (`calibration.tex`, `bands.tex`)

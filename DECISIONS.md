@@ -6383,6 +6383,7 @@ S0's parameters −2.18 / +4.23 / −1.2% → **different**. All markets clear.
   precision we can claim (one a grid, linear IRF). Partial equilibrium at the same
   parameters already falls on the other side. Only the MPC crosses its threshold
   anywhere; the direct effect comes within 0.05 pp of its own in the cross-check.
+- *(Qualified in §37.21: this holds for the four comparisons here, not for ω = 1 or, in PE, chain (a).)*
 - **The size and sign of the differences do not depend on the calibration:** in all four
   comparisons Poland has a lower MPC (by 2.0–2.3 pp) and a larger direct effect
   (by 3.2–4.9 pp), and almost the same elasticity of C.
@@ -6723,6 +6724,48 @@ reported alongside. The verdict of §37.14 is not reopened. STOP only if a marke
   §37.11, no. 2, says so now.
 
 **After this, computations are frozen:** git tag, nothing new without the user's decision.
+
+### 37.21 Short stage 5: results; computations frozen (2026-12-28)
+
+19:14–03:25, one process, no power-off. **All markets clear.** Poland − USA, version A, S1's κ and wedge:
+
+| | equilibrium | USA MPC / direct / el. of C | Poland | MPC, pp | direct, pp | elasticity | §37.2 |
+|---|---|---|---|---|---|---|---|
+| main (c) | GE | 15.27 / 26.84 / −2.58 | 13.31 / 30.92 / −2.48 | −1.96 | +4.07 | −3.7% | similar |
+| (d) fast z₁ | GE | 15.27 / 26.84 / −2.58 | 10.20 / 34.92 / −2.40 | **−5.07** | **+8.08** | −7.0% | different |
+| (d) fast z₁ | PE | same | 10.26 / 33.88 / −2.41 | −5.01 | +7.03 | −6.7% | different |
+| (a) KMV's literal procedure | GE | same | 14.06 / 28.21 / −2.62 | −1.21 | +1.36 | +1.4% | similar |
+| (a) KMV's literal procedure | PE | same | 15.54 / 26.63 / −2.69 | **+0.27** | **−0.21** | +4.4% | similar |
+| ω = 1 | GE | 10.31 / 47.54 / −1.79 | 10.30 / 47.26 / −1.72 | **−0.01** | **−0.28** | −3.7% | similar |
+| ω = 0.1 | GE | 10.75 / 26.13 / −4.09 | 9.96 / 28.69 / −4.04 | −0.79 | +2.56 | −1.3% | similar |
+
+**S0 on 160 a-points:** MPC −0.05 pp, direct effect −0.13 pp, elasticity 0.2%. Far below the 1.5 pp of §36.6.
+
+- **The choice of the Polish solution matters as much as sampling.** (d) more than doubles the MPC
+  difference, and −5.07 lies **outside** the interval (b) of §37.19, [−4.24, +0.33]. The intervals are
+  local, as §37.16 warned; the reading rule for the main comparison is unchanged, but "the interval"
+  must never be presented as all the uncertainty.
+- **(d) needs two reservations:** its quarterly chain overstates var Δ1 by 9.5% (§35.4; (c) by 5.9%), so
+  part of −5.07 may be discretisation, and its β₁ sits near a technical bound. It is however
+  Poland's best start out of sample, so it cannot be dismissed. The USA has no such solution (§37.6).
+- **(a) mixes country and method.** In PE its difference is zero, with the opposite sign.
+- **ω = 1: no difference between the countries,** but the economy is far from the targets: liquid wealth
+  is 0.04 of annual GDP (0.27 in S1) and 69% of US households have b < 0 (18% in S1), because κ and the wedge
+  were not recalibrated. ω = 0.1: liquid wealth 0.61, 8% in debt. So these runs mix ω with liquid wealth.
+- **"The same direction in every comparison" is no longer true.** It held for the comparisons of §37.13.
+  Correct: Poland has a lower MPC and a larger direct effect in every GE comparison except ω = 1, where the
+  difference is about zero, and in PE except for (a). This also qualifies §37.12.
+- **KMV's main claim** (indirect effects > 50%) holds in all runs, but the range is now **52–80%**: with ω = 1
+  it is 52–53%, close to the line.
+- **Against KMV's Table 7:** the elasticity of C moves as theirs (ω = 1: −1.79, KMV −2.06; ω = 0.1: −4.09,
+  KMV −6.50), and the contribution of r_a too (−17 and +10; KMV −16 and +15). **The direct effect does not:**
+  48% at ω = 1 (KMV 22) and 26% at ω = 0.1 (KMV 15). KMV conclude that ω hardly affects the decomposition; in our
+  model it does. Not explained; the low liquid wealth is a candidate, not tested.
+- The overall verdict stays **"depends on the version and on the calibration"** (§37.14), and one more
+  dependence is added: the chosen solution for the Polish process.
+
+**FROZEN on 2026-12-28, tag `step2-frozen-2026-12-28`.** No new computation without the user's decision. Not
+computed: exact mass at zero (§37.20), S4 (needs the user's data).
 
 ---
 

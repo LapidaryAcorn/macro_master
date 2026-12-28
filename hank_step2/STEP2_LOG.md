@@ -541,13 +541,18 @@ Full record: DECISIONS §35.4 and §36.
 Full record: DECISIONS §37 (results in §37.9, §37.12, §37.13, §37.18).
 - **Verdict (thresholds of §37.2): depends on the version and on the calibration.** S2 − S1,
   version A: MPC −1.96 pp, direct effect +4.07 pp, elasticity −3.7%. The direction is the
-  same in every comparison.
+  same with the S0 parameters and in version C, but not everywhere (see stage 5, short version).
 - **S3** (Poland recalibrated): −0.51 pp and +0.65 pp against S1.
 - **By shock:** z₁ gives 91% of the MPC difference, z₂ alone about zero.
 - **Method vs country:** the country is 26% of the distance between KMV's published chain and Poland.
 - **Stage 5:** the difference is the same with n₁ = 13 and with 160 a-points.
 - **Uncertainty** (§37.16–37.19), 95%, Poland + USA: MPC [−4.24, +0.33], direct effect [+0.02, +8.13].
-- **Commands:** `scripts/run_stage4.sh S0|A|C|S3|D|R|U|S0b`, one process, resumable.
+- **Stage 5, short version** (2026-12-28, §37.21), S2 − S1, MPC / direct effect in pp, GE: chain (d) −5.07 / +8.08 (outside
+  the MPC interval; its chain overstates var Δ1 by 9.5%), chain (a) −1.21 / +1.36 (PE +0.27 / −0.21; mixes country and
+  method), ω = 1 −0.01 / −0.28 (liquid wealth far below target), ω = 0.1 −0.79 / +2.56. S0 on 160 a-points:
+  −0.05 / −0.13. All markets clear; indirect effects 52–80%.
+- **Commands:** `scripts/run_stage4.sh S0|A|C|S3|D|R|U|V`, one process, resumable (`S0b` never run).
+- **Frozen 2026-12-28,** tag `step2-frozen-2026-12-28`: nothing new without the user's decision.
 
 ## Open (step 2)
 
